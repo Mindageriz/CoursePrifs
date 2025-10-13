@@ -5,9 +5,12 @@ import java.util.Scanner;
 public class StartNoGui {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-//        System.out.print("Choose an option:\n"+
-//                "u - work with users\n"+
-//                "o - work with orders\n");
+
+
+        Bolt bolt = Utils.readBoltFromFile();
+        if(bolt == null){
+            bolt = new Bolt();
+        }
         var cmd = "";
         while (!cmd.equals("q")) {
             System.out.println("""
@@ -22,13 +25,14 @@ public class StartNoGui {
 
             switch (cmd) {
                 case "u":
-                    MenuControl.generateUserMenu(scanner);
+                    MenuControl.generateUserMenu(scanner, bolt);
                     break;
                 case "o":
                     break;
                 case "w":
                     break;
                 case "q":
+                    Utils.writeBoltToFile(bolt);
                     System.out.println("Get lost");
                     break;
                 default:

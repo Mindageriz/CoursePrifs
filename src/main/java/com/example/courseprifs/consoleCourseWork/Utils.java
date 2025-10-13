@@ -2,10 +2,7 @@ package com.example.courseprifs.consoleCourseWork;
 
 import com.example.courseprifs.model.User;
 
-import java.io.BufferedOutputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectOutputStream;
+import java.io.*;
 
 public class Utils {
     public static void writeUserToFile(User user) {
@@ -15,10 +12,36 @@ public class Utils {
             out.writeObject(user);
         } catch (IOException e) {
             e.printStackTrace();
-//            throw new RuntimeException(e);
         }
-//       ObjectInputStream in = new ObjectInputStream(new BufferedInputStream(newFileInputStream("o.txt")));
-//        Object o2 = in.readObject();
-//        in.close();
+    }
+
+    public static void writeBoltToFile(Bolt bolt) {
+        ObjectOutputStream out = null;
+        try {
+            out = new ObjectOutputStream(new BufferedOutputStream(new FileOutputStream("database.txt")));
+            out.writeObject(bolt);
+        }catch (IOException e) {
+            e.printStackTrace();
+        }finally {
+            if(out != null) {
+                try {
+                    out.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    public static Bolt readBoltFromFile() {
+        ObjectInputStream in = null;
+        Bolt bolt = null;
+        try{
+            in = new ObjectInputStream(new BufferedInputStream(new FileInputStream("database.txt")));
+            bolt = (Bolt) in.readObject();
+        } catch (IOException | ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+        return bolt;
     }
 }
