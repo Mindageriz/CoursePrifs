@@ -16,9 +16,10 @@ public class StartNoGui {
             System.out.println("""
                     Choose and option:
                     u - work with users
-                    o - with orders
-                    w - write to file
-                    q -quit
+                    o - work with orders
+                    c - work with cuisines
+                    r - work with reviews
+                    q - quit (writes to file)
                     """);
 
             cmd = scanner.nextLine();
@@ -28,8 +29,13 @@ public class StartNoGui {
                     MenuControl.generateUserMenu(scanner, bolt);
                     break;
                 case "o":
+                    MenuControl.generateOrderMenu(scanner, bolt);
                     break;
-                case "w":
+                case "c":
+                    MenuControl.generateCuisineMenu(scanner, bolt);
+                    break;
+                case "r":
+                    MenuControl.generateReviewMenu(scanner, bolt);
                     break;
                 case "q":
                     Utils.writeBoltToFile(bolt);

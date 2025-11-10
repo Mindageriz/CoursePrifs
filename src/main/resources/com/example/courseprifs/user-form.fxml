@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="394.0" prefWidth="415.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.courseprifs.fxControllers.UserForm">
+   <children>
+      <RadioButton fx:id="userRadio" layoutX="39.0" layoutY="43.0" mnemonicParsing="false" onAction="#disableFields" selected="true" text="User">
+         <toggleGroup>
+            <ToggleGroup fx:id="userType" />
+         </toggleGroup>
+      </RadioButton>
+      <RadioButton fx:id="restaurantRadio" layoutX="193.0" layoutY="43.0" mnemonicParsing="false" onAction="#disableFields" text="Restaurant" toggleGroup="$userType" />
+      <RadioButton fx:id="clientRadio" layoutX="106.0" layoutY="43.0" mnemonicParsing="false" onAction="#disableFields" text="Client" toggleGroup="$userType" />
+      <RadioButton fx:id="driverRadio" layoutX="300.0" layoutY="43.0" mnemonicParsing="false" onAction="#disableFields" text="Driver" toggleGroup="$userType" />
+      <TextField fx:id="loginField" layoutX="28.0" layoutY="92.0" promptText="login" />
+      <PasswordField fx:id="passwordField" layoutX="29.0" layoutY="128.0" promptText="password" />
+      <TextField fx:id="nameField" layoutX="29.0" layoutY="164.0" promptText="name" />
+      <TextField fx:id="surnameField" layoutX="29.0" layoutY="200.0" promptText="surname" />
+      <DatePicker fx:id="bDateField" layoutX="208.0" layoutY="164.0" promptText="birth date" />
+      <TextField fx:id="phoneField" layoutX="31.0" layoutY="236.0" promptText="phone number" />
+      <Button layoutX="177.0" layoutY="333.0" mnemonicParsing="false" onAction="#createNewUser" text="Save" />
+      <TextField fx:id="addressField" layoutX="208.0" layoutY="92.0" promptText="address" />
+      <TextField fx:id="licenceField" layoutX="208.0" layoutY="128.0" promptText="licence" />
+      <ComboBox fx:id="vehicleType" layoutX="207.0" layoutY="200.0" prefWidth="150.0" />
+   </children>
+</AnchorPane>

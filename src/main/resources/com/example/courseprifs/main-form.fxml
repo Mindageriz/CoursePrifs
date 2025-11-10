@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="400.0" prefWidth="943.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.courseprifs.fxControllers.MainForm">
+    <children>
+        <TabPane fx:id="tabsPane" prefHeight="400.0" prefWidth="938.0" tabClosingPolicy="UNAVAILABLE" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <tabs>
+                <Tab fx:id="userTab" onSelectionChanged="#reloadTableData" text="User management">
+                    <content>
+                        <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="371.0" prefWidth="906.0">
+                            <children>
+                                <TableView fx:id="userTable" layoutX="2.0" layoutY="3.0" prefHeight="256.0" prefWidth="938.0">
+                                    <columns>
+                                        <TableColumn fx:id="idCol" prefWidth="23.799988508224487" text="Id" />
+                                        <TableColumn fx:id="userTypeCol" prefWidth="98.00000190734863" text="User type" />
+                                        <TableColumn fx:id="loginCol" prefWidth="95.99999237060547" text="Login" />
+                                        <TableColumn fx:id="passCol" prefWidth="91.20001220703125" text="Password" />
+                                        <TableColumn fx:id="nameCol" prefWidth="84.79998779296875" text="Name" />
+                                        <TableColumn fx:id="surnameCol" prefWidth="91.20001220703125" text="Surname" />
+                                        <TableColumn fx:id="phoneNumCol" prefWidth="118.60006713867188" text="Phone number" />
+                                        <TableColumn fx:id="addrCol" prefWidth="121.39996337890625" text="Address" />
+                                        <TableColumn fx:id="licenceCol" prefWidth="51.5999755859375" text="Licence" />
+                                        <TableColumn fx:id="bDateCol" prefWidth="78.20001220703125" text="Birthdate" />
+                                        <TableColumn fx:id="vehicleTypeCol" prefWidth="79.19998779296873" text="Vehicle type" />
+                                    </columns>
+                                </TableView>
+                            </children>
+                        </AnchorPane>
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </children>
+</AnchorPane>

@@ -1,21 +1,24 @@
 package com.example.courseprifs.model;
 
+import jakarta.persistence.*;
+import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
-import java.util.List;
 
+@AllArgsConstructor
+@NoArgsConstructor
 @Getter
 @Setter
+@Entity
 public class Restaurant extends BasicUser {
-    private List<Cuisine> dishes;
-    private String workHours;
-    private double rating;
+    @Transient
+    private List<Cuisine> menu;
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<FoodOrder> foodOrders;
 
-    public Restaurant(String login, String password, String name, String surname, String phoneNumber, String address,
-                      List<Cuisine> dishes, String workHours, double rating) {
+    public Restaurant(String login, String password, String name, String surname, String phoneNumber, String address) {
         super(login, password, name, surname, phoneNumber, address);
-        this.dishes = dishes;
-        this.workHours = workHours;
-        this.rating = rating;
     }
 }

@@ -1,23 +1,36 @@
 package com.example.courseprifs.model;
 
-import lombok.Getter;
-import lombok.Setter;
-
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
+@AllArgsConstructor
+@NoArgsConstructor
 @Getter
 @Setter
+@Entity
+//@MappedSuperClass
 public class User implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     protected int id;
+    @Column(unique = true)
     protected String login;
     protected String password;
     protected String name;
     protected String surname;
     protected String phoneNumber;
-    protected LocalDateTime dateCreated;
-    protected LocalDateTime dateUpdated;
+    @CreationTimestamp
+    @Column(updatable = false)
+    protected LocalDate dateCreated;
+    @UpdateTimestamp
+    protected LocalDate dateUpdated;
     protected boolean isAdmin;
 
     public User(String login, String password, String name, String surname, String phoneNumber) {
@@ -31,7 +44,6 @@ public class User implements Serializable {
     @Override
     public String toString() {
         return "User{" +
-                "id=" + id +
                 ", login='" + login + '\'' +
                 ", name='" + name + '\'' +
                 ", surname='" + surname + '\'' +
