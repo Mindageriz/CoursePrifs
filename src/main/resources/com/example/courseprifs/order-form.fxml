@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/17.0.12"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.courseprifs.fxControllers.OrderForm"
+            prefWidth="500.0" prefHeight="380.0">
+
+    <children>
+        <VBox spacing="10.0" AnchorPane.topAnchor="10.0" AnchorPane.leftAnchor="10.0"
+              AnchorPane.rightAnchor="10.0" AnchorPane.bottomAnchor="10.0">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+            <HBox spacing="10.0">
+                <Label text="Restaurant:" minWidth="100.0"/>
+                <ComboBox fx:id="restaurantCombo" prefWidth="300.0"/>
+            </HBox>
+            <Label text="Cuisine (select one or more):"/>
+            <ListView fx:id="cuisineList" prefHeight="180.0"/>
+            <HBox spacing="10.0">
+                <Label text="Order name:" minWidth="100.0"/>
+                <TextField fx:id="orderNameField" prefWidth="300.0" editable="false"/>
+            </HBox>
+            <HBox spacing="10.0">
+                <Label text="Total price:" minWidth="100.0"/>
+                <TextField fx:id="priceField" prefWidth="150.0" editable="false"/>
+                <Label text="€"/>
+            </HBox>
+            <HBox spacing="10.0" alignment="CENTER_RIGHT">
+                <Button text="Save" onAction="#saveOrder"/>
+            </HBox>
+        </VBox>
+    </children>
+</AnchorPane>
+

@@ -20,6 +20,12 @@ public class Chat implements Serializable {
     private String name;
     private String chatText;
     private LocalDate dateCreated;
-  @OneToOne(mappedBy = "chat", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "chat")
     private FoodOrder foodOrder;
+
+    @Override
+    public String toString() {
+        String date = (dateCreated != null) ? dateCreated.toString() : "";
+        return name + " | " + date;
+    }
 }

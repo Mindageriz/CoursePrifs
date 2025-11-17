@@ -18,13 +18,17 @@ public class Cuisine implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     protected String name;
-    @Transient
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "cuisine_ingredients", joinColumns = @JoinColumn(name = "cuisine_id"))
+    @Column(name = "ingredient")
     protected List<String> ingredients;
     protected Double price;
     protected boolean spicy = false;
     protected boolean vegan = false;
     @ManyToMany(mappedBy = "cuisineList", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<FoodOrder> orderList;
+    @ManyToOne
+    private Restaurant restaurant;
 
     public Cuisine(String name, List<String> ingredients, double price, boolean spicy, boolean vegan) {
         this.name = name;
@@ -36,13 +40,7 @@ public class Cuisine implements Serializable {
 
     @Override
     public String toString() {
-        return "Cuisine{" +
-                "name='" + name + '\'' +
-                ", ingredients=" + ingredients +
-                ", price=" + price +
-                ", spicy=" + spicy +
-                ", vegan=" + vegan +
-                '}';
+        return name + " | " + price + " | spicy: " + spicy + " | vegan: " + vegan + " | " + ingredients;
     }
 }
 

@@ -21,9 +21,9 @@ public class FoodOrder implements Serializable {
     private Double price;
     @ManyToOne
     private BasicUser buyer;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Cuisine> cuisineList;
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     private Chat chat;
     @ManyToOne
     private Restaurant restaurant;
@@ -38,15 +38,9 @@ public class FoodOrder implements Serializable {
 
     @Override
     public String toString() {
-        return "FoodOrder{" +
-                ", name='" + name + '\'' +
-                ", price=" + price +
-                ", buyer=" + buyer.getName() +
-                ", restaurant=" + restaurant.getName() +
-                ", cuisineList=" + cuisineList +
-                ", chat=" + (chat != null ? "Chat[id=" + chat.getId() + "]" : "null") +
-                '}';
+        return name + " | " + price + " €";
     }
+
 
 
 

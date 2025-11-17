@@ -65,6 +65,9 @@ public class GenericHibernate {
         }
     }
 
+
+
+
     public <T> List<T> getAllRecords(Class<T> entityClass) {
         List<T> list = new ArrayList<>();
         try {

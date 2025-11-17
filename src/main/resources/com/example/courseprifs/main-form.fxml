@@ -14,18 +14,72 @@
                                 <TableView fx:id="userTable" layoutX="2.0" layoutY="3.0" prefHeight="256.0" prefWidth="938.0">
                                     <columns>
                                         <TableColumn fx:id="idCol" prefWidth="23.799988508224487" text="Id" />
-                                        <TableColumn fx:id="userTypeCol" prefWidth="98.00000190734863" text="User type" />
-                                        <TableColumn fx:id="loginCol" prefWidth="95.99999237060547" text="Login" />
-                                        <TableColumn fx:id="passCol" prefWidth="91.20001220703125" text="Password" />
-                                        <TableColumn fx:id="nameCol" prefWidth="84.79998779296875" text="Name" />
-                                        <TableColumn fx:id="surnameCol" prefWidth="91.20001220703125" text="Surname" />
-                                        <TableColumn fx:id="phoneNumCol" prefWidth="118.60006713867188" text="Phone number" />
-                                        <TableColumn fx:id="addrCol" prefWidth="121.39996337890625" text="Address" />
-                                        <TableColumn fx:id="licenceCol" prefWidth="51.5999755859375" text="Licence" />
-                                        <TableColumn fx:id="bDateCol" prefWidth="78.20001220703125" text="Birthdate" />
-                                        <TableColumn fx:id="vehicleTypeCol" prefWidth="79.19998779296873" text="Vehicle type" />
+                                        <TableColumn fx:id="userTypeCol" prefWidth="62.39999580383301" text="User type" />
+                                        <TableColumn fx:id="loginCol" prefWidth="62.999977111816406" text="Login" />
+                                        <TableColumn fx:id="passCol" prefWidth="70.60000610351562" text="Password" />
+                                        <TableColumn fx:id="nameCol" prefWidth="76.0" text="Name" />
+                                        <TableColumn fx:id="surnameCol" prefWidth="93.0" text="Surname" />
+                                        <TableColumn fx:id="phoneNumCol" prefWidth="120.40005493164062" text="Phone number" />
+                                        <TableColumn fx:id="addrCol" prefWidth="77.0" text="Address" />
+                                        <TableColumn fx:id="licenceCol" prefWidth="54.5999755859375" text="Licence" />
+                                        <TableColumn fx:id="bDateCol" prefWidth="73.39996337890625" text="Birthdate" />
+                                        <TableColumn fx:id="vehicleTypeCol" prefWidth="100.20001220703125" text="Vehicle type" />
+                                        <TableColumn fx:id="actionCol" prefWidth="119.19998779296873" text="Actions" />
                                     </columns>
                                 </TableView>
+                                <HBox layoutX="384.0" layoutY="281.0" prefHeight="28.0" prefWidth="52.0" />
+                                    <Button layoutX="418.0" layoutY="292.0" mnemonicParsing="false" onAction="#openCreateUserForm" text="Create" />
+                            </children>
+                        </AnchorPane>
+                    </content>
+                </Tab>
+                <Tab fx:id="cuisineTab" onSelectionChanged="#reloadTableData" text="Menu management">
+                    <content>
+                        <AnchorPane prefHeight="371.0" prefWidth="906.0">
+                            <children>
+                                <ListView fx:id="cuisineList" layoutX="14.0" layoutY="14.0" prefHeight="345.0" prefWidth="300.0" />
+                                <Button layoutX="340.0" layoutY="20.0" mnemonicParsing="false" onAction="#newCuisine" text="New" />
+                                <Button layoutX="340.0" layoutY="60.0" mnemonicParsing="false" onAction="#editCuisine" text="Update" />
+                                <Button layoutX="340.0" layoutY="100.0" mnemonicParsing="false" onAction="#deleteCuisine" text="Delete" />
+                            </children>
+                        </AnchorPane>
+                    </content>
+                </Tab>
+                <Tab fx:id="ordersTab" text="My orders" onSelectionChanged="#reloadTableData">
+                    <content>
+                        <AnchorPane prefHeight="371.0" prefWidth="906.0">
+                            <children>
+                                <ListView fx:id="ordersList" layoutX="14.0" layoutY="14.0"
+                                          prefHeight="300.0" prefWidth="300.0" />
+                                <Button layoutX="340.0" layoutY="20.0" text="New" onAction="#newOrder"/>
+                                <Button layoutX="340.0" layoutY="60.0" text="Update" onAction="#editOrder"/>
+                                <Button layoutX="340.0" layoutY="100.0" text="Delete" onAction="#deleteOrder"/>
+                            </children>
+                        </AnchorPane>
+                    </content>
+                </Tab>
+                <Tab fx:id="chatTab" text="Chat" onSelectionChanged="#reloadTableData">
+                    <content>
+                        <AnchorPane prefHeight="371.0" prefWidth="906.0">
+                            <children>
+                                <ComboBox fx:id="chatOrderCombo" layoutX="70.0" layoutY="16.0" prefWidth="300.0" />
+                                <ListView fx:id="chatList" layoutX="14.0" layoutY="80.0" prefWidth="500.0" prefHeight="250.0"/>
+                                <Button layoutX="540.0" layoutY="80.0" text="New" onAction="#newChat"/>
+                                <Button layoutX="540.0" layoutY="120.0" text="Edit" onAction="#editChat"/>
+                                <Button layoutX="540.0" layoutY="160.0" text="Delete" onAction="#deleteChat"/>
+                            </children>
+                        </AnchorPane>
+                    </content>
+                </Tab>
+                <Tab fx:id="reviewTab" text="Reviews" onSelectionChanged="#reloadTableData">
+                    <content>
+                        <AnchorPane prefHeight="371" prefWidth="906">
+                            <children>
+                                <ListView fx:id="reviewsWrittenList" layoutX="14" layoutY="40" prefWidth="420" prefHeight="300"/>
+                                <ListView fx:id="reviewsAboutMeList" layoutX="460" layoutY="40" prefWidth="420" prefHeight="300"/>
+                                <Button layoutX="14" layoutY="350" text="New" onAction="#newReview"/>
+                                <Button layoutX="100" layoutY="350" text="Edit" onAction="#editReview"/>
+                                <Button layoutX="180" layoutY="350" text="Delete" onAction="#deleteReview"/>
                             </children>
                         </AnchorPane>
                     </content>

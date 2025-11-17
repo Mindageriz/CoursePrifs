@@ -13,12 +13,18 @@ import lombok.Setter;
 @Setter
 @Entity
 public class Restaurant extends BasicUser {
-    @Transient
+
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
     private List<Cuisine> menu;
-    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<FoodOrder> foodOrders;
 
     public Restaurant(String login, String password, String name, String surname, String phoneNumber, String address) {
         super(login, password, name, surname, phoneNumber, address);
+    }
+
+    @Override
+    public String toString() {
+        return name + " | " + surname;
     }
 }

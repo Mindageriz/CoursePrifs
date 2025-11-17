@@ -53,7 +53,6 @@ public class LoginForm {
         Parent parent = fxmlLoader.load();
         UserForm userForm = fxmlLoader.getController();
         userForm.setData(entityManagerFactory, null, false);
-
         Stage dialog = new Stage();
         dialog.setTitle("Register new user");
         dialog.initOwner(loginField.getScene().getWindow());

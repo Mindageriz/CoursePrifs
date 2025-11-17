@@ -56,6 +56,9 @@ public class UserForm implements Initializable {
         this.genericHibernate = new GenericHibernate(entityManagerFactory);
         this.userForUpdate = user;
         this.isForUpdate = isForUpdate;
+        if (isForUpdate && userForUpdate != null) {
+            preFillFieldsForUpdate();
+        }
     }
 
     @FXML
@@ -90,6 +93,45 @@ public class UserForm implements Initializable {
         // Driver nieko neslepia
     }
 
+    @FXML
+    public void preFillFieldsForUpdate() {
+        if (userForUpdate != null && isForUpdate) {
+            loginField.setText(userForUpdate.getLogin());
+            passwordField.setText(userForUpdate.getPassword());
+            nameField.setText(userForUpdate.getName());
+            surnameField.setText(userForUpdate.getSurname());
+            phoneField.setText(userForUpdate.getPhoneNumber());
+            if (userForUpdate instanceof Driver driver) {
+                addressField.setText(driver.getAddress());
+                licenceField.setText(driver.getLicence());
+                bDateField.setValue(driver.getBDate());
+                vehicleType.setValue(driver.getVehicleType());
+                driverRadio.setSelected(true);
+                userRadio.setDisable(true);
+                clientRadio.setDisable(true);
+                restaurantRadio.setDisable(true);
+            } else if (userForUpdate instanceof Restaurant restaurant) {
+                addressField.setText(restaurant.getAddress());
+                restaurantRadio.setSelected(true);
+                userRadio.setDisable(true);
+                clientRadio.setDisable(true);
+                driverRadio.setDisable(true);
+            } else if (userForUpdate instanceof BasicUser basicUser) {
+                addressField.setText(basicUser.getAddress());
+                clientRadio.setSelected(true);
+                userRadio.setDisable(true);
+                restaurantRadio.setDisable(true);
+                driverRadio.setDisable(true);
+            } else {
+                userRadio.setSelected(true);
+                clientRadio.setDisable(true);
+                restaurantRadio.setDisable(true);
+                driverRadio.setDisable(true);
+            }
+            disableFields();
+        }
+    }
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         clientRadio.setSelected(true);
@@ -98,56 +140,81 @@ public class UserForm implements Initializable {
     }
 
     @FXML
-    public void createNewUser() {
-        if (userRadio.isSelected()) {
-            User user = new User(
-                    loginField.getText(),
-                    passwordField.getText(),
-                    nameField.getText(),
-                    surnameField.getText(),
-                    phoneField.getText()
-            );
-            genericHibernate.create(user);
-        }
-        if (restaurantRadio.isSelected()) {
-            Restaurant restaurant = new Restaurant(
-                    loginField.getText(),
-                    passwordField.getText(),
-                    nameField.getText(),
-                    surnameField.getText(),
-                    phoneField.getText(),
-                    addressField.getText()
-            );
-            genericHibernate.create(restaurant);
-        }
-        if (driverRadio.isSelected()) {
-            Driver driver = new Driver(
-                    loginField.getText(),
-                    passwordField.getText(),
-                    nameField.getText(),
-                    surnameField.getText(),
-                    phoneField.getText(),
-                    addressField.getText(),
-                    licenceField.getText(),
-                    bDateField.getValue(),
-                    vehicleType.getValue()
-            );
-            genericHibernate.create(driver);
-        }
-        if (clientRadio.isSelected()) {
-            BasicUser basicUser = new BasicUser(
-                    loginField.getText(),
-                    passwordField.getText(),
-                    nameField.getText(),
-                    surnameField.getText(),
-                    phoneField.getText(),
-                    addressField.getText()
-            );
-            genericHibernate.create(basicUser);
+    public void saveUser() {
+        if(!isForUpdate) {
+            if (userRadio.isSelected()) {
+                User user = new User(
+                        loginField.getText(),
+                        passwordField.getText(),
+                        nameField.getText(),
+                        surnameField.getText(),
+                        phoneField.getText()
+                );
+                genericHibernate.create(user);
+            }
+            if (restaurantRadio.isSelected()) {
+                Restaurant restaurant = new Restaurant(
+                        loginField.getText(),
+                        passwordField.getText(),
+                        nameField.getText(),
+                        surnameField.getText(),
+                        phoneField.getText(),
+                        addressField.getText()
+                );
+                genericHibernate.create(restaurant);
+            }
+            if (driverRadio.isSelected()) {
+                Driver driver = new Driver(
+                        loginField.getText(),
+                        passwordField.getText(),
+                        nameField.getText(),
+                        surnameField.getText(),
+                        phoneField.getText(),
+                        addressField.getText(),
+                        licenceField.getText(),
+                        bDateField.getValue(),
+                        vehicleType.getValue()
+                );
+                genericHibernate.create(driver);
+            }
+            if (clientRadio.isSelected()) {
+                BasicUser basicUser = new BasicUser(
+                        loginField.getText(),
+                        passwordField.getText(),
+                        nameField.getText(),
+                        surnameField.getText(),
+                        phoneField.getText(),
+                        addressField.getText()
+                );
+                genericHibernate.create(basicUser);
+            }
+        } else if (userForUpdate != null) {
+            userForUpdate.setLogin(loginField.getText());
+            userForUpdate.setPassword(passwordField.getText());
+            userForUpdate.setName(nameField.getText());
+            userForUpdate.setSurname(surnameField.getText());
+            userForUpdate.setPhoneNumber(phoneField.getText());
+
+            if (userForUpdate instanceof Driver driver) {
+                driver.setAddress(addressField.getText());
+                driver.setLicence(licenceField.getText());
+                driver.setBDate(bDateField.getValue());
+                driver.setVehicleType(vehicleType.getValue());
+                genericHibernate.update(driver);
+            }
+            if (userForUpdate instanceof Restaurant restaurant) {
+                restaurant.setAddress(addressField.getText());
+                genericHibernate.update(restaurant);
+            }
+            if (userForUpdate instanceof BasicUser basicUser) {
+                basicUser.setAddress(addressField.getText());
+                genericHibernate.update(basicUser);
+            } else {
+                genericHibernate.update(userForUpdate);
+            }
         }
         Stage stage = (Stage) loginField.getScene().getWindow();
         stage.close();
     }
-
 
 }

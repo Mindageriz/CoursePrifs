@@ -1,6 +1,7 @@
 package com.example.courseprifs.hibernateControl;
 
 import com.example.courseprifs.fxControllers.FxUtils;
+import com.example.courseprifs.model.Chat;
 import com.example.courseprifs.model.FoodOrder;
 import com.example.courseprifs.model.Restaurant;
 import com.example.courseprifs.model.User;
@@ -89,6 +90,36 @@ public class CustomHibernate extends GenericHibernate{
         }
     }
     */
+
+
+    public void deleteFoodOrder(int id) {
+        try {
+            entityManager = entityManagerFactory.createEntityManager();
+            entityManager.getTransaction().begin();
+            FoodOrder order = entityManager.find(FoodOrder.class, id);
+            Integer chatId = null;
+            if (order != null && order.getChat() != null) {
+                chatId = order.getChat().getId();
+            }
+            entityManager.createQuery("DELETE FROM FoodOrder fo WHERE fo.id = :id").setParameter("id", id).executeUpdate();
+            if (chatId != null) {
+                entityManager.createQuery("DELETE FROM Chat c WHERE c.id = :chatId").setParameter("chatId", chatId).executeUpdate();
+            }
+            entityManager.getTransaction().commit();
+        } catch (Exception e) {
+            e.printStackTrace();
+            if (entityManager != null && entityManager.getTransaction().isActive()) {
+                entityManager.getTransaction().rollback();
+            }
+            FxUtils.generateDialogAlert(Alert.AlertType.ERROR,"Error during FoodOrder DELETE", e);
+        } finally {
+            if (entityManager != null) entityManager.close();
+        }
+    }
+
+
+
+
 
 
 

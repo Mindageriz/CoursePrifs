@@ -11,6 +11,7 @@ module com.example.courseprifs {
     requires org.controlsfx.controls;
     requires com.dlsc.formsfx;
     requires org.kordamp.bootstrapfx.core;
+    requires java.desktop;
 
     opens com.example.courseprifs to javafx.fxml, org.hibernate.orm.core, jakarta.persistence;
     exports com.example.courseprifs;
