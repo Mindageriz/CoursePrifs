@@ -13,12 +13,15 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-public class BasicUser extends User{
+public class BasicUser extends User {
     protected String address;
+
     @OneToMany(mappedBy = "buyer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     protected List<FoodOrder> myOrders;
+
     @OneToMany(mappedBy = "commentOwner", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     protected List<Review> myReviews;
+
     @OneToMany(mappedBy = "feedbackUser", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     protected List<Review> feedback;
 
@@ -30,3 +33,4 @@ public class BasicUser extends User{
         this.myOrders = new ArrayList<>();
     }
 }
+

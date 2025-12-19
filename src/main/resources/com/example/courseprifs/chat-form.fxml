@@ -1,13 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.courseprifs.fxControllers.ChatForm" prefWidth="400.0" prefHeight="300.0">
+<AnchorPane xmlns="http://javafx.com/javafx/17.0.12"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.courseprifs.fxControllers.ChatForm"
+            prefWidth="520.0" prefHeight="420.0">
+
     <children>
-        <TextField fx:id="nameField" layoutX="100.0" layoutY="16.0" prefWidth="260.0"/>
-        <Label fx:id="dateLabel" layoutX="100.0" layoutY="60.0" prefWidth="200.0"/>
-        <TextArea fx:id="textArea" layoutX="20.0" layoutY="110.0" prefWidth="340.0" prefHeight="130.0"/>
-        <Button layoutX="200.0" layoutY="250.0" text="Save" onAction="#saveChat"/>
+        <VBox layoutX="12.0" layoutY="12.0" prefWidth="496.0" prefHeight="396.0" spacing="10.0">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+
+            <!-- Header -->
+            <HBox spacing="10">
+                <VBox spacing="4">
+                    <Label fx:id="orderLabel" text="Order" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Room name:"/>
+                        <TextField fx:id="roomNameField" prefWidth="260.0"/>
+                        <Button text="Save name" onAction="#saveRoomName"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+
+            <!-- Messages -->
+            <Label text="Messages:"/>
+            <ListView fx:id="messagesList" prefHeight="260.0"/>
+
+            <!-- Composer -->
+            <HBox spacing="8">
+                <TextField fx:id="messageField" promptText="Type a message..." HBox.hgrow="ALWAYS"/>
+                <Button fx:id="sendButton" text="Send" onAction="#sendMessage"/>
+                <Button text="Close" onAction="#close"/>
+            </HBox>
+
+        </VBox>
     </children>
 </AnchorPane>
-

@@ -412,7 +412,7 @@ public class MenuControl {
                     }
                     if(commentOwner != null) {
                         if(feedbackUser != null) {
-                            Review review = new Review(Integer.parseInt(info[0]), (BasicUser) commentOwner, (BasicUser) feedbackUser, info[1]);
+                            //Review review = new Review(Integer.parseInt(info[0]), (BasicUser) commentOwner, (BasicUser) feedbackUser, info[1]);
                         }else System.out.println("no such feedbackUser");
                     }else System.out.println("no such commentOwner");
                     break;

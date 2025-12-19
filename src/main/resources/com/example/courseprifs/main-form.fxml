@@ -45,41 +45,43 @@
                         </AnchorPane>
                     </content>
                 </Tab>
-                <Tab fx:id="ordersTab" text="My orders" onSelectionChanged="#reloadTableData">
+                <Tab fx:id="ordersTab" onSelectionChanged="#reloadTableData" text="My orders">
                     <content>
                         <AnchorPane prefHeight="371.0" prefWidth="906.0">
                             <children>
-                                <ListView fx:id="ordersList" layoutX="14.0" layoutY="14.0"
-                                          prefHeight="300.0" prefWidth="300.0" />
-                                <Button layoutX="340.0" layoutY="20.0" text="New" onAction="#newOrder"/>
-                                <Button layoutX="340.0" layoutY="60.0" text="Update" onAction="#editOrder"/>
-                                <Button layoutX="340.0" layoutY="100.0" text="Delete" onAction="#deleteOrder"/>
+                                <ListView fx:id="ordersList" layoutX="14.0" layoutY="14.0" prefHeight="300.0" prefWidth="300.0" />
+                                <Button layoutX="340.0" layoutY="20.0" onAction="#newOrder" text="New" />
+                                <Button layoutX="340.0" layoutY="60.0" onAction="#editOrder" text="Update" />
+                                <Button layoutX="340.0" layoutY="100.0" onAction="#deleteOrder" text="Delete" />
+                                <Button layoutX="339.0" layoutY="138.0" onAction="#acceptSelectedOrder" text="Accept" />
+                                <Button layoutX="332.0" layoutY="173.0" onAction="#openChatForSelectedOrder" text="Open chat" />
+
                             </children>
                         </AnchorPane>
                     </content>
                 </Tab>
-                <Tab fx:id="chatTab" text="Chat" onSelectionChanged="#reloadTableData">
+                <Tab fx:id="chatTab" onSelectionChanged="#reloadTableData" text="Chat">
                     <content>
                         <AnchorPane prefHeight="371.0" prefWidth="906.0">
                             <children>
                                 <ComboBox fx:id="chatOrderCombo" layoutX="70.0" layoutY="16.0" prefWidth="300.0" />
-                                <ListView fx:id="chatList" layoutX="14.0" layoutY="80.0" prefWidth="500.0" prefHeight="250.0"/>
-                                <Button layoutX="540.0" layoutY="80.0" text="New" onAction="#newChat"/>
-                                <Button layoutX="540.0" layoutY="120.0" text="Edit" onAction="#editChat"/>
-                                <Button layoutX="540.0" layoutY="160.0" text="Delete" onAction="#deleteChat"/>
+                                <ListView fx:id="chatList" layoutX="14.0" layoutY="80.0" prefHeight="250.0" prefWidth="500.0" />
+                                <Button layoutX="540.0" layoutY="80.0" onAction="#newChat" text="New" />
+                                <Button layoutX="540.0" layoutY="120.0" onAction="#editChat" text="Edit" />
+                                <Button layoutX="540.0" layoutY="160.0" onAction="#deleteChat" text="Delete" />
                             </children>
                         </AnchorPane>
                     </content>
                 </Tab>
-                <Tab fx:id="reviewTab" text="Reviews" onSelectionChanged="#reloadTableData">
+                <Tab fx:id="reviewTab" onSelectionChanged="#reloadTableData" text="Reviews">
                     <content>
                         <AnchorPane prefHeight="371" prefWidth="906">
                             <children>
-                                <ListView fx:id="reviewsWrittenList" layoutX="14" layoutY="40" prefWidth="420" prefHeight="300"/>
-                                <ListView fx:id="reviewsAboutMeList" layoutX="460" layoutY="40" prefWidth="420" prefHeight="300"/>
-                                <Button layoutX="14" layoutY="350" text="New" onAction="#newReview"/>
-                                <Button layoutX="100" layoutY="350" text="Edit" onAction="#editReview"/>
-                                <Button layoutX="180" layoutY="350" text="Delete" onAction="#deleteReview"/>
+                                <ListView fx:id="reviewsWrittenList" layoutX="14" layoutY="40" prefHeight="300" prefWidth="420" />
+                                <ListView fx:id="reviewsAboutMeList" layoutX="460" layoutY="40" prefHeight="300" prefWidth="420" />
+                                <Button layoutX="14" layoutY="350" onAction="#newReview" text="New" />
+                                <Button layoutX="100" layoutY="350" onAction="#editReview" text="Edit" />
+                                <Button layoutX="180" layoutY="350" onAction="#deleteReview" text="Delete" />
                             </children>
                         </AnchorPane>
                     </content>

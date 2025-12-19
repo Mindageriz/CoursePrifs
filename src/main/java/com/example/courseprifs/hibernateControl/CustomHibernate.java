@@ -1,7 +1,7 @@
 package com.example.courseprifs.hibernateControl;
 
 import com.example.courseprifs.fxControllers.FxUtils;
-import com.example.courseprifs.model.Chat;
+import com.example.courseprifs.model.ChatRoom;
 import com.example.courseprifs.model.FoodOrder;
 import com.example.courseprifs.model.Restaurant;
 import com.example.courseprifs.model.User;
@@ -96,26 +96,109 @@ public class CustomHibernate extends GenericHibernate{
         try {
             entityManager = entityManagerFactory.createEntityManager();
             entityManager.getTransaction().begin();
+
             FoodOrder order = entityManager.find(FoodOrder.class, id);
-            Integer chatId = null;
-            if (order != null && order.getChat() != null) {
-                chatId = order.getChat().getId();
+
+            Integer chatRoomId = null;
+            if (order != null && order.getChatRoom() != null) {
+                chatRoomId = order.getChatRoom().getId();
             }
-            entityManager.createQuery("DELETE FROM FoodOrder fo WHERE fo.id = :id").setParameter("id", id).executeUpdate();
-            if (chatId != null) {
-                entityManager.createQuery("DELETE FROM Chat c WHERE c.id = :chatId").setParameter("chatId", chatId).executeUpdate();
+
+            entityManager.createQuery("DELETE FROM FoodOrder fo WHERE fo.id = :id")
+                    .setParameter("id", id)
+                    .executeUpdate();
+
+            if (chatRoomId != null) {
+                entityManager.createQuery("DELETE FROM ChatRoom cr WHERE cr.id = :chatRoomId")
+                        .setParameter("chatRoomId", chatRoomId)
+                        .executeUpdate();
             }
+
             entityManager.getTransaction().commit();
         } catch (Exception e) {
             e.printStackTrace();
             if (entityManager != null && entityManager.getTransaction().isActive()) {
                 entityManager.getTransaction().rollback();
             }
-            FxUtils.generateDialogAlert(Alert.AlertType.ERROR,"Error during FoodOrder DELETE", e);
+            FxUtils.generateDialogAlert(Alert.AlertType.ERROR, "Error during FoodOrder DELETE", e);
         } finally {
             if (entityManager != null) entityManager.close();
         }
     }
+
+    public <T> List<T> queryList(String jpql, Class<T> clazz, String paramName, Object paramValue) {
+        var em = entityManagerFactory.createEntityManager();
+        try {
+            var q = em.createQuery(jpql, clazz);
+            q.setParameter(paramName, paramValue);
+            return q.getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public FoodOrder getFoodOrderWithChatRoomAndMessages(int orderId) {
+        entityManager = null;
+        try {
+            entityManager = entityManagerFactory.createEntityManager();
+
+            return entityManager.createQuery(
+                            "SELECT fo " +
+                                    "FROM FoodOrder fo " +
+                                    "LEFT JOIN FETCH fo.chatRoom cr " +
+                                    "LEFT JOIN FETCH cr.messages msg " +
+                                    "LEFT JOIN FETCH msg.sender s " +
+                                    "WHERE fo.id = :id",
+                            FoodOrder.class
+                    )
+                    .setParameter("id", orderId)
+                    .getSingleResult();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        } finally {
+            if (entityManager != null) entityManager.close();
+        }
+    }
+
+    public ChatRoom getChatRoomWithMessagesByOrderId(int orderId) {
+        entityManager = null;
+        try {
+            entityManager = entityManagerFactory.createEntityManager();
+
+            Integer roomId = entityManager.createQuery(
+                            "SELECT cr.id FROM ChatRoom cr WHERE cr.foodOrder.id = :oid",
+                            Integer.class
+                    )
+                    .setParameter("oid", orderId)
+                    .getSingleResult();
+
+            if (roomId == null) return null;
+
+
+            return entityManager.createQuery(
+                            "SELECT DISTINCT cr " +
+                                    "FROM ChatRoom cr " +
+                                    "LEFT JOIN FETCH cr.messages m " +
+                                    "LEFT JOIN FETCH m.sender s " +
+                                    "WHERE cr.id = :rid",
+                            ChatRoom.class
+                    )
+                    .setParameter("rid", roomId)
+                    .getSingleResult();
+
+        } catch (Exception e) {
+
+            return null;
+        } finally {
+            if (entityManager != null) entityManager.close();
+        }
+    }
+
+
+
+
 
 
 
