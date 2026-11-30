@@ -60,6 +60,14 @@ class UtilsTest {
     }
 
     @Test
+    @Order(4)
+    void boltSerialVersionUid_staysTheSame() {
+        // Pertvarkant Bolt (pvz. pridedant metodus) automatiškai apskaičiuotas serialVersionUID pasikeistų
+        // ir anksčiau išsaugotas database.txt nebebūtų nuskaitomas. Ši reikšmė apskaičiuota "serialver" įrankiu.
+        assertEquals(3506173850178367898L, java.io.ObjectStreamClass.lookup(Bolt.class).getSerialVersionUID());
+    }
+
+    @Test
     @Order(3)
     void writeTwice_secondWriteOverwritesFirst() {
         Bolt first = new Bolt();
