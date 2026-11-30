@@ -193,115 +193,40 @@ public class MainForm implements Initializable {
         reloadTableData();
     }
 
+    /** Perkrauna pasirinkto skirtuko duomenis. Ką rodyti pagal rolę sprendžia MainFormData. */
     public void reloadTableData() {
         if (customHibernate == null) {
             System.out.println("DEBUG: reloadTableData skip; customHibernate/userTable null");
             return;
         }
-
+        MainFormData source = new MainFormData(customHibernate);
         if (userTab.isSelected()) {
-            data.clear();
-            List<User> users = customHibernate.getAllRecords(User.class);
-            for (User u : users) {
-                UserTableParameters p = new UserTableParameters();
-                p.setId(u.getId());
-                p.setUserType(u.getClass().getSimpleName());
-                p.setLogin(u.getLogin());
-                p.setPassword(u.getPassword());
-                p.setName(u.getName());
-                p.setSurname(u.getSurname());
-                p.setPhoneNum(u.getPhoneNumber());
-
-                if (u instanceof Driver) {
-                    p.setLicence(((Driver) u).getLicence());
-                    p.setbDate(String.valueOf(((Driver) u).getBDate()));
-                    p.setVehicleType(String.valueOf(((Driver) u).getVehicleType()));
-                }
-                if (u instanceof BasicUser) {
-                    p.setAddress(((BasicUser) u).getAddress());
-                }
-                data.add(p);
-            }
+            data.setAll(source.userRows());
             userTable.setItems(data);
-
         } else if (cuisineTab.isSelected()) {
-            cuisineData.clear();
-
-            if (currentUser instanceof User
-                    && !(currentUser instanceof Restaurant)
-                    && !(currentUser instanceof Driver)
-                    && !(currentUser instanceof BasicUser)) {
-                cuisineData.addAll(customHibernate.getAllRecords(Cuisine.class));
-            } else if (currentUser instanceof Restaurant r) {
-                Restaurant managed = customHibernate.getEntityById(Restaurant.class, r.getId());
-                if (managed != null && managed.getMenu() != null) {
-                    cuisineData.addAll(managed.getMenu());
-                }
-            }
+            cuisineData.setAll(source.cuisinesFor(currentUser));
             cuisineList.setItems(cuisineData);
-
         } else if (ordersTab.isSelected()) {
-            ordersData.clear();
-
-            if (currentUser instanceof BasicUser bu && !(currentUser instanceof Restaurant)) {
-
-                List<FoodOrder> mine = customHibernate.queryList(
-                        "SELECT fo FROM FoodOrder fo WHERE fo.buyer.id = :uid",
-                        FoodOrder.class,
-                        "uid", bu.getId()
-                );
-                ordersData.addAll(mine);
-            } else if (currentUser instanceof Restaurant r) {
-
-                List<FoodOrder> mine = customHibernate.queryList(
-                        "SELECT fo FROM FoodOrder fo WHERE fo.restaurant.id = :rid",
-                        FoodOrder.class,
-                        "rid", r.getId()
-                );
-                ordersData.addAll(mine);
-            } else {
-
-            }
-
+            ordersData.setAll(source.ordersFor(currentUser));
             ordersList.setItems(ordersData);
-
-        }else if (chatTab.isSelected()) {
-            ObservableList<FoodOrder> chatOrdersData = FXCollections.observableArrayList();
-            List<FoodOrder> allOrders = customHibernate.getAllRecords(FoodOrder.class);
-
-            if (currentUser instanceof BasicUser bu) {
-                BasicUser managedBuyer = customHibernate.getEntityById(BasicUser.class, bu.getId());
-                for (FoodOrder fo : allOrders) {
-                    if (fo.getBuyer() != null && fo.getBuyer().getId() == managedBuyer.getId()) {
-                        chatOrdersData.add(fo);
-                    }
-                }
-            }
-
-            chatOrderCombo.setItems(chatOrdersData);
-            chatOrderCombo.getSelectionModel().clearSelection();
-            chatList.getItems().clear();
-
+        } else if (chatTab.isSelected()) {
+            showChatOrders(source.chatOrdersFor(currentUser));
         } else if (reviewTab.isSelected()) {
-            myReviews.clear();
-            reviewsAboutMe.clear();
-
-            if (currentUser instanceof BasicUser bu) {
-                BasicUser managed = customHibernate.getEntityById(BasicUser.class, bu.getId());
-                List<Review> all = customHibernate.getAllRecords(Review.class);
-                for (Review r : all) {
-                    if (r.getFeedbackUser() != null && r.getFeedbackUser().getId() == managed.getId()) {
-                        myReviews.add(r);
-                    }
-                    if (r.getCommentOwner() != null && r.getCommentOwner().getId() == managed.getId()) {
-                        reviewsAboutMe.add(r);
-                    }
-                }
-            }
-
-            reviewsWrittenList.setItems(myReviews);
-            reviewsAboutMeList.setItems(reviewsAboutMe);
+            showReviews(source.reviewsFor(currentUser));
         }
+    }
+
+    private void showChatOrders(List<FoodOrder> orders) {
+        chatOrderCombo.setItems(FXCollections.observableArrayList(orders));
+        chatOrderCombo.getSelectionModel().clearSelection();
+        chatList.getItems().clear();
+    }
+
+    private void showReviews(MainFormData.ReviewLists reviews) {
+        myReviews.setAll(reviews.written());
+        reviewsAboutMe.setAll(reviews.aboutMe());
+        reviewsWrittenList.setItems(myReviews);
+        reviewsAboutMeList.setItems(reviewsAboutMe);
     }
 
 

@@ -1,9 +1,37 @@
 package com.example.courseprifs.fxControllers;
 
+import com.example.courseprifs.model.BasicUser;
+import com.example.courseprifs.model.Driver;
+import com.example.courseprifs.model.User;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 
 public class UserTableParameters {
+
+    /**
+     * Lentelės eilutė iš naudotojo (GRASP Creator / Information Expert).
+     * Anksčiau šis susiejimas buvo MainForm.reloadTableData viduje.
+     */
+    public static UserTableParameters fromUser(User user) {
+        UserTableParameters row = new UserTableParameters();
+        row.setId(user.getId());
+        row.setUserType(user.getClass().getSimpleName());
+        row.setLogin(user.getLogin());
+        row.setPassword(user.getPassword());
+        row.setName(user.getName());
+        row.setSurname(user.getSurname());
+        row.setPhoneNum(user.getPhoneNumber());
+        if (user instanceof BasicUser basicUser) {
+            row.setAddress(basicUser.getAddress());
+        }
+        if (user instanceof Driver driver) {
+            row.setLicence(driver.getLicence());
+            row.setbDate(String.valueOf(driver.getBDate()));
+            row.setVehicleType(String.valueOf(driver.getVehicleType()));
+        }
+        return row;
+    }
+
     private SimpleIntegerProperty id = new SimpleIntegerProperty();
     private SimpleStringProperty userType = new SimpleStringProperty();
     private SimpleStringProperty login = new SimpleStringProperty();
