@@ -26,7 +26,6 @@ public class LoginForm {
 
     public void validateAndLoad() throws IOException {
         CustomHibernate customHibernate = new CustomHibernate(entityManagerFactory);
-        //customHibernate.debugPrintAllUsers();
         User user = customHibernate.getUserByCredentials(loginField.getText(), passwordField.getText());
         if (user != null) {
             FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("main-form.fxml"));

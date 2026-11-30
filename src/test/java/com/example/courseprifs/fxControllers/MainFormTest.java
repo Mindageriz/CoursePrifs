@@ -16,13 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/**
- * Charakterizaciniai testai MainForm.reloadTableData (CC 30, kognityvinis 71) ir
- * MainForm.initialize redagavimo apdorojimui (8 beveik vienodi lambda blokai).
- * Duomenų bazė pakeista Mockito CustomHibernate imitacija; JavaFX valdikliai tikri.
- */
 class MainFormTest {
-
     private MainForm form;
     private CustomHibernate hib;
 
@@ -100,7 +94,6 @@ class MainFormTest {
         return fo;
     }
 
-    // ---------------------------------------------------------------- reloadTableData
 
     @Test
     void reload_withoutHibernate_doesNothing() throws Exception {
@@ -190,7 +183,7 @@ class MainFormTest {
         reload(form.cuisineTab);
         assertTrue(form.cuisineList.getItems().isEmpty());
 
-        when(hib.getEntityById(Restaurant.class, 4)).thenReturn(restaurant); // menu == null
+        when(hib.getEntityById(Restaurant.class, 4)).thenReturn(restaurant);
         reload(form.cuisineTab);
         assertTrue(form.cuisineList.getItems().isEmpty());
     }
@@ -272,8 +265,8 @@ class MainFormTest {
     @Test
     void reload_reviewTab_splitsReviewsByFeedbackUserAndCommentOwner() throws Exception {
         loginAs(client);
-        Review written = review(driver, client);   // feedbackUser == aš -> "written" sąraše
-        Review aboutMe = review(client, driver);   // commentOwner == aš -> "about me" sąraše
+        Review written = review(driver, client);
+        Review aboutMe = review(client, driver);
         Review foreign = review(driver, restaurant);
         Review empty = review(null, null);
         when(hib.getAllRecords(Review.class)).thenReturn(List.of(written, aboutMe, foreign, empty));
@@ -303,7 +296,6 @@ class MainFormTest {
         return r;
     }
 
-    // ---------------------------------------------------------------- initialize: listeners + edit commits
 
     private void initialize(User user) throws Exception {
         loginAs(user);
@@ -400,7 +392,6 @@ class MainFormTest {
         when(hib.getAllRecords(Cuisine.class)).thenReturn(List.of(c));
 
         onFx(() -> {
-            // kaip main-form.fxml: <Tab onSelectionChanged="#reloadTableData">
             for (Tab t : form.tabsPane.getTabs()) t.setOnSelectionChanged(e -> form.reloadTableData());
             form.tabsPane.getSelectionModel().select(form.cuisineTab);
         });
@@ -410,8 +401,6 @@ class MainFormTest {
 
     @Test
     void tabsPaneListenerFromInitialize_firesBeforeTabIsSelected_andLoadsNothing() throws Exception {
-        // TabPane pirmiau pakeičia selectedItem, o tik po to Tab.selected=true,
-        // todėl initialize() registruotas klausytojas nė vienos šakos neįvykdo (perteklinis kodas).
         initialize(admin);
 
         onFx(() -> form.tabsPane.getSelectionModel().select(form.cuisineTab));

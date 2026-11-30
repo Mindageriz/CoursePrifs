@@ -13,7 +13,6 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 public class Bolt implements Serializable {
-    /** Reikšmė iki pertvarkymo (apskaičiuota "serialver"), kad seni database.txt failai liktų nuskaitomi. */
     @Serial
     private static final long serialVersionUID = 3506173850178367898L;
 
@@ -61,8 +60,6 @@ public class Bolt implements Serializable {
         this.allReviews = allReviews;
     }
 
-    // Paieška (GRASP Information Expert): Bolt turi sąrašus, todėl jis ir ieško juose.
-    // Anksčiau tie patys ciklai buvo nukopijuoti MenuControl klasėje 19 kartų.
 
     public List<User> findUsersByLogin(String login) {
         return filter(allSystemUsers, u -> u.getLogin().equals(login));

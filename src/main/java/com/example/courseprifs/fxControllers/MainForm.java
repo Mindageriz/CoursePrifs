@@ -87,7 +87,6 @@ public class MainForm implements Initializable {
                 (driver, value) -> driver.setBDate(LocalDate.parse(value)));
         bindEditableColumn(vehicleTypeCol, "vehicleType", UserTableParameters::setVehicleType, Driver.class,
                 (driver, value) -> driver.setVehicleType(VehicleType.valueOf(value)));
-        // Slaptažodžio stulpelis, kaip ir anksčiau, neturi TextField redaktoriaus.
         for (TableColumn<UserTableParameters, String> column : List.of(nameCol, surnameCol, addrCol, phoneNumCol,
                 licenceCol, bDateCol, vehicleTypeCol)) {
             column.setCellFactory(TextFieldTableCell.forTableColumn());
@@ -98,15 +97,8 @@ public class MainForm implements Initializable {
             chatOrderCombo.getSelectionModel().selectedItemProperty().addListener(
                     (obs, oldVal, newVal) -> loadChatsForOrder(newVal));
         }
-        // Skirtukai perkraunami per FXML onSelectionChanged="#reloadTableData".
-        // Ankstesnis tabsPane klausytojas buvo perteklinis: suveikdavo dar nepažymėjus skirtuko ir nieko nekrovė
-        // (tai patvirtina MainFormTest.tabsPaneListenerFromInitialize_firesBeforeTabIsSelected_andLoadsNothing).
     }
 
-    /**
-     * Vienas bendras redaguojamo stulpelio aprašas vietoj 8 beveik vienodų lambda blokų (DRY):
-     * atnaujina lentelės eilutę, susiranda esybę DB ir ją išsaugo.
-     */
     private <E extends User> void bindEditableColumn(TableColumn<UserTableParameters, String> column, String property,
                                                      BiConsumer<UserTableParameters, String> rowSetter,
                                                      Class<E> entityClass, BiConsumer<E, String> entitySetter) {
@@ -122,7 +114,6 @@ public class MainForm implements Initializable {
         });
     }
 
-    /** Naudotojų lentelės "Update / Delete" mygtukų langelis (anksčiau – anoniminė klasė initialize viduje). */
     private final class UserActionCell extends TableCell<UserTableParameters, Void> {
         private final HBox buttons;
 
@@ -158,7 +149,6 @@ public class MainForm implements Initializable {
         reloadTableData();
     }
 
-    /** Perkrauna pasirinkto skirtuko duomenis. Ką rodyti pagal rolę sprendžia MainFormData. */
     public void reloadTableData() {
         if (customHibernate == null) {
             System.out.println("DEBUG: reloadTableData skip; customHibernate/userTable null");
@@ -194,9 +184,7 @@ public class MainForm implements Initializable {
         reviewsAboutMeList.setItems(reviewsAboutMe);
     }
 
-    // ---------------------------------------------------------------- bendri pagalbiniai metodai (DRY)
 
-    /** Vienas modalinio lango atidarymo būdas vietoj 10 nukopijuotų blokų (1 ND kodo peržiūra). */
     private <C> void showModal(String fxml, String title, Consumer<C> initController) throws IOException {
         FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource(fxml));
         Parent parent = loader.load();
@@ -209,7 +197,6 @@ public class MainForm implements Initializable {
         dialog.showAndWait();
     }
 
-    /** Grąžina pasirinktą elementą arba parodo įspėjimą ir grąžina null. */
     private static <T> T selectedOrWarn(SelectionModel<T> selection, String header, String message) {
         T selected = selection.getSelectedItem();
         if (selected == null) {
@@ -224,7 +211,6 @@ public class MainForm implements Initializable {
         return confirm.getResult() == ButtonType.YES;
     }
 
-    /** Vykdo veiksmą ir bet kokią klaidą parodo klaidos lange (anksčiau – try/catch kopija 6 metoduose). */
     private static void runSafely(String errorHeader, FxAction action) {
         try {
             action.run();
@@ -243,7 +229,6 @@ public class MainForm implements Initializable {
         return currentUser instanceof Restaurant r ? customHibernate.getEntityById(Restaurant.class, r.getId()) : null;
     }
 
-    // ---------------------------------------------------------------- naudotojai
 
     @FXML
     public void openCreateUserForm(ActionEvent event) throws IOException {
@@ -270,7 +255,6 @@ public class MainForm implements Initializable {
         });
     }
 
-    // ---------------------------------------------------------------- patiekalai
 
     @FXML
     private void newCuisine() throws IOException {
@@ -317,7 +301,6 @@ public class MainForm implements Initializable {
         }
     }
 
-    // ---------------------------------------------------------------- užsakymai
 
     @FXML
     private void newOrder() throws IOException {
@@ -374,7 +357,6 @@ public class MainForm implements Initializable {
         });
     }
 
-    // ---------------------------------------------------------------- atsiliepimai
 
     @FXML
     private void newReview() throws IOException {
@@ -403,7 +385,6 @@ public class MainForm implements Initializable {
         }
     }
 
-    // ---------------------------------------------------------------- pokalbiai
 
     private void loadChatsForOrder(FoodOrder order) {
         chatList.getItems().clear();
@@ -469,7 +450,6 @@ public class MainForm implements Initializable {
         }
     }
 
-    /** Užsakymas iš DB su pokalbio žinutėmis + pokalbio langas. Grąžina null, jei užsakymo nebėra. */
     private FoodOrder openChatForOrder(FoodOrder order) throws IOException {
         FoodOrder managed = customHibernate.getEntityById(FoodOrder.class, order.getId());
         if (managed == null) {

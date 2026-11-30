@@ -11,20 +11,12 @@ import com.example.courseprifs.model.UserRole;
 import java.util.List;
 import java.util.function.Function;
 
-/**
- * Kokius duomenis rodyti kiekviename MainForm skirtuke pagal prisijungusio naudotojo rolę.
- * Iškelta iš MainForm.reloadTableData (CC 30): klasė nežino nieko apie JavaFX, todėl testuojama
- * paprastais vienetų testais (separation of concerns, SRP).
- */
 public class MainFormData {
-
     private final CustomHibernate db;
-
     public MainFormData(CustomHibernate db) {
         this.db = db;
     }
 
-    /** Atsiliepimai, padalyti į du MainForm sąrašus (pavadinimai kaip MainForm laukuose). */
     public record ReviewLists(List<Review> written, List<Review> aboutMe) {
     }
 
@@ -32,7 +24,6 @@ public class MainFormData {
         return db.getAllRecords(User.class).stream().map(UserTableParameters::fromUser).toList();
     }
 
-    /** Administratorius mato visus patiekalus, restoranas – savo meniu, kiti – nieko. */
     public List<Cuisine> cuisinesFor(User user) {
         return switch (UserRole.of(user)) {
             case ADMIN -> db.getAllRecords(Cuisine.class);
@@ -41,7 +32,6 @@ public class MainFormData {
         };
     }
 
-    /** Pirkėjas mato savo pirktus užsakymus, restoranas – jam pateiktus, kiti – nieko. */
     public List<FoodOrder> ordersFor(User user) {
         UserRole role = UserRole.of(user);
         if (role.isBuyer()) {
@@ -53,7 +43,6 @@ public class MainFormData {
         return List.of();
     }
 
-    /** Pokalbių skirtuke rodomi užsakymai, kuriuose naudotojas yra pirkėjas. */
     public List<FoodOrder> chatOrdersFor(User user) {
         if (!UserRole.of(user).isBasicUser()) {
             return List.of();
@@ -63,10 +52,6 @@ public class MainFormData {
                 .toList();
     }
 
-    /**
-     * "written" – kur naudotojas yra feedbackUser, "aboutMe" – kur jis commentOwner.
-     * Toks padalijimas paliktas kaip prieš pertvarkymą (pavadinimai atrodo sukeisti – žr. išvadas).
-     */
     public ReviewLists reviewsFor(User user) {
         if (!UserRole.of(user).isBasicUser()) {
             return new ReviewLists(List.of(), List.of());

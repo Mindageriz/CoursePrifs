@@ -118,9 +118,8 @@ public class CustomHibernate extends GenericHibernate{
                     .getSingleResult();
 
         } catch (NoResultException e) {
-            return null; // užsakymas dar neturi pokalbio - tai normalu
+            return null;
         } catch (Exception e) {
-            // anksčiau visos klaidos buvo tyliai praryjamos (1 ND radinys P3)
             e.printStackTrace();
             return null;
         } finally {

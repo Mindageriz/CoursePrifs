@@ -8,15 +8,8 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
-/**
- * Konsolinės versijos duomenų išsaugojimas į failą.
- * Pertvarkyta: try-with-resources visada uždaro srautus (1 ND radinys P4 – readBoltFromFile neuždarydavo failo);
- * pašalintas niekur nenaudojamas writeUserToFile (jis neišvalydavo buferio, todėl o.txt likdavo tuščias).
- */
 public final class Utils {
-
     private static final String DATABASE_FILE = "database.txt";
-
     private Utils() {
     }
 

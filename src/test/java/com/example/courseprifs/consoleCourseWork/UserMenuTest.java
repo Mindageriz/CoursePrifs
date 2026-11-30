@@ -10,7 +10,6 @@ import static com.example.courseprifs.consoleCourseWork.ConsoleTestSupport.count
 import static com.example.courseprifs.consoleCourseWork.ConsoleTestSupport.runMenu;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Charakterizaciniai testai MenuControl.generateUserMenu (CC 23, kognityvinis 50). */
 class UserMenuTest {
 
     private Bolt bolt;

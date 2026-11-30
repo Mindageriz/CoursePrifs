@@ -8,10 +8,6 @@ import javafx.beans.property.SimpleStringProperty;
 
 public class UserTableParameters {
 
-    /**
-     * Lentelės eilutė iš naudotojo (GRASP Creator / Information Expert).
-     * Anksčiau šis susiejimas buvo MainForm.reloadTableData viduje.
-     */
     public static UserTableParameters fromUser(User user) {
         UserTableParameters row = new UserTableParameters();
         row.setId(user.getId());

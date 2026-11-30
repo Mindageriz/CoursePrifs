@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
-/** Užsakymų meniu. Anksčiau – vienas MenuControl.generateOrderMenu metodas (CC 33, kognityvinis 114). */
 class OrderMenu extends ConsoleMenu {
 
     private static final String MENU = """
@@ -65,10 +64,6 @@ class OrderMenu extends ConsoleMenu {
         }
     }
 
-    /**
-     * Pirkėjas ieškomas lyginant IR login, IR password su visa įvesta eilute.
-     * Tai 1 ND rasta keistenybė; pertvarkymas jos sąmoningai nekeičia (išlaikomas funkcionalumas).
-     */
     private BasicUser findBuyer(String credentials) {
         BasicUser buyer = null;
         for (User user : bolt.findUsersByLogin(credentials)) {

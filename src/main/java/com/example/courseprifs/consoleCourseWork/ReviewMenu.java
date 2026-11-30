@@ -6,7 +6,6 @@ import com.example.courseprifs.model.User;
 import java.util.Optional;
 import java.util.Scanner;
 
-/** Atsiliepimų meniu. Anksčiau – MenuControl.generateReviewMenu (CC 25, kognityvinis 57). */
 class ReviewMenu extends ConsoleMenu {
 
     private static final String MENU = """
@@ -57,11 +56,6 @@ class ReviewMenu extends ConsoleMenu {
         }
     }
 
-    /**
-     * Kaip ir prieš pertvarkymą: perskaitomos dvi eilutės (pirmoji ignoruojama), patikrinami naudotojai,
-     * bet atsiliepimas nesukuriamas (kūrimo eilutė originale užkomentuota). Peržiūra / keitimas lygina abu
-     * login su ta pačia eilute. Abi keistenybės palikti tolimesniam darbui – pertvarkymas funkcionalumo nekeičia.
-     */
     private void validateNewReview() {
         ask("Enter Review data: rating;content;commentOwnerLogin;feedbackUserLogin");
         String[] f = scanner.nextLine().split(";");

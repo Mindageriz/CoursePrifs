@@ -15,12 +15,7 @@ import static com.example.courseprifs.consoleCourseWork.ConsoleTestSupport.count
 import static com.example.courseprifs.consoleCourseWork.ConsoleTestSupport.runMenu;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Charakterizaciniai testai MenuControl.generateOrderMenu (CC 33, kognityvinis 114).
- * Fiksuoja DABARTINĘ elgseną (įskaitant keistenybes), kad pertvarkymas jos nepakeistų.
- */
 class OrderMenuTest {
-
     private Bolt bolt;
     private BasicUser buyer;
     private Restaurant restaurant;
@@ -30,8 +25,6 @@ class OrderMenuTest {
     @BeforeEach
     void setUp() {
         bolt = new Bolt();
-        // Pirkėjo paieška lygina IR login, IR password su visa įvesta eilute,
-        // todėl užsakymą gali sukurti tik naudotojas, kurio login == password.
         buyer = new BasicUser("ana", "ana", "Ana", "Anaite", "860000001", "Vilnius");
         restaurant = new Restaurant("resto", "pw", "Resto", "UAB", "860000002", "Kaunas");
         pizza = new Cuisine("Pica", List.of("suris"), 10.0, false, false);
@@ -193,7 +186,6 @@ class OrderMenuTest {
 
     @Test
     void menu_option6ExitsAndOption7DoesNotExit() {
-        // Meniu rašo "7 - return to main menu", bet ciklas baigiasi tik ties 6 (1 ND rasta klaida).
         String out = run("7", "6");
 
         assertEquals(2, count(out, "7 - return to main menu"));

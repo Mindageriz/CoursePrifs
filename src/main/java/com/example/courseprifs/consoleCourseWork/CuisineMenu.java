@@ -8,7 +8,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
-/** Patiekalų meniu. Anksčiau – MenuControl.generateCuisineMenu (CC 24, kognityvinis 63). */
 class CuisineMenu extends ConsoleMenu {
 
     private static final String MENU = """

@@ -15,12 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/**
- * Po pertvarkymo: rolės ir duomenų parinkimo logika testuojama BE JavaFX ir be refleksijos
- * (prieš pertvarkymą tai buvo įmanoma tik per visą MainForm su tikrais valdikliais).
- */
 class MainFormDataTest {
-
     private CustomHibernate db;
     private MainFormData data;
     private final User admin = withId(new User("adm", "p", "A", "A", "1"), 1);

@@ -13,7 +13,6 @@ import static com.example.courseprifs.consoleCourseWork.ConsoleTestSupport.count
 import static com.example.courseprifs.consoleCourseWork.ConsoleTestSupport.runMenu;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Charakterizaciniai testai MenuControl.generateCuisineMenu (CC 24, kognityvinis 63). */
 class CuisineMenuTest {
 
     private Bolt bolt;
@@ -95,7 +94,6 @@ class CuisineMenuTest {
 
     @Test
     void addToMenu_restaurantWithoutMenu_createsMenuAndAdds_thenLeavesMenu() {
-        // Komanda 6 ne tik prideda patiekalą, bet ir išeina iš meniu (ciklas baigiasi ties 6).
         Restaurant r = new Restaurant("resto", "pw", "R", "UAB", "1", "Kaunas");
         bolt.getAllSystemUsers().add(r);
         bolt.getAllCuisines().add(pizza);
@@ -151,7 +149,6 @@ class CuisineMenuTest {
 
     @Test
     void option7_doesNotLeaveMenu_unknownCommandPrintsMenuAgain() {
-        // "7 - return to main menu" neveikia: grįžtama tik per 6.
         String out = run("7", "8", "6", "nera");
 
         assertEquals(3, count(out, "Choose and option:"));

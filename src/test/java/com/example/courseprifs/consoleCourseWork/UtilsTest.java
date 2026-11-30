@@ -14,18 +14,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Utils rašo / skaito "database.txt" darbiniame kataloge.
- * Surefire darbinis katalogas = target/test-work, todėl tikras projekto failas neliečiamas.
- *
- * Pastaba: readBoltFromFile() neuždaro srauto (1 ND radinys P4), todėl Windows sistemoje failas lieka
- * užrakintas ir jo ištrinti nepavyksta. Dėl to "failo nėra" testas vykdomas pirmas.
- */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class UtilsTest {
-
     private final File db = new File("database.txt");
-
     @BeforeEach
     void checkWorkingDirectory() {
         assertTrue(new File("").getAbsolutePath().replace('\\', '/').endsWith("target/test-work"),
@@ -62,7 +53,6 @@ class UtilsTest {
     @Test
     @Order(5)
     void read_releasesFile_soItCanBeDeletedImmediately() {
-        // Naujas testas po pertvarkymo (P4): prieš pertvarkymą failas likdavo užrakintas ir delete() grąžindavo false.
         Utils.writeBoltToFile(new Bolt());
         assertNotNull(Utils.readBoltFromFile());
 
@@ -72,8 +62,6 @@ class UtilsTest {
     @Test
     @Order(4)
     void boltSerialVersionUid_staysTheSame() {
-        // Pertvarkant Bolt (pvz. pridedant metodus) automatiškai apskaičiuotas serialVersionUID pasikeistų
-        // ir anksčiau išsaugotas database.txt nebebūtų nuskaitomas. Ši reikšmė apskaičiuota "serialver" įrankiu.
         assertEquals(3506173850178367898L, java.io.ObjectStreamClass.lookup(Bolt.class).getSerialVersionUID());
     }
 

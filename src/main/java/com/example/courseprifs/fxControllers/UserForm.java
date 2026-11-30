@@ -87,7 +87,6 @@ public class UserForm implements Initializable {
             vehicleType.setDisable(true);
             vehicleType.setVisible(false);
         }
-        // Driver nieko neslepia
     }
 
     @FXML

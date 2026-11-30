@@ -9,7 +9,6 @@ import static com.example.courseprifs.consoleCourseWork.ConsoleTestSupport.count
 import static com.example.courseprifs.consoleCourseWork.ConsoleTestSupport.runMenu;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Charakterizaciniai testai MenuControl.generateReviewMenu (CC 25, kognityvinis 57). */
 class ReviewMenuTest {
 
     private Bolt bolt;
@@ -29,7 +28,6 @@ class ReviewMenuTest {
         return runMenu(MenuControl::generateReviewMenu, bolt, lines);
     }
 
-    /** Peržiūra / atnaujinimas / šalinimas lygina ABU login su visa įvesta eilute – randa tik "pats sau" atsiliepimus. */
     private Review review(BasicUser owner, BasicUser feedback, int rating, String text) {
         Review r = new Review();
         r.setCommentOwner(owner);

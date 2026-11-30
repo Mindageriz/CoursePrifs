@@ -7,7 +7,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** JavaFX paleidimas testams ir privačių laukų įrašymas (charakterizaciniams senojo kodo testams). */
 final class FxTestSupport {
 
     private static boolean started;
@@ -28,7 +27,6 @@ final class FxTestSupport {
         started = true;
     }
 
-    /** Vykdo kodą JavaFX gijoje ir laukia pabaigos; išimtis permetama į testo giją. */
     static void onFx(ThrowingRunnable action) throws Exception {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<Throwable> error = new AtomicReference<>();

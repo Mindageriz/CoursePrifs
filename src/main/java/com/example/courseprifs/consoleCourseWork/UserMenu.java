@@ -11,7 +11,6 @@ import java.util.Arrays;
 import java.util.Scanner;
 import java.util.function.Function;
 
-/** Naudotojų meniu. Anksčiau – MenuControl.generateUserMenu (CC 23, kognityvinis 50). */
 class UserMenu extends ConsoleMenu {
 
     private static final String MENU = """
@@ -35,10 +34,6 @@ class UserMenu extends ConsoleMenu {
     private static final String BASIC_FIELDS = "login;password;name;surname;phoneNumber;address";
     private static final String DRIVER_FIELDS = BASIC_FIELDS + ";licence;bDate;vehicle(CAR,SCOOTER,BIKE,BY_FOOT)";
 
-    /**
-     * Kuriamo naudotojo tipas: kodas, užklausos tekstas ir kūrimo funkcija vienoje vietoje.
-     * Naujas tipas pridedamas nauja konstanta, nekeičiant meniu logikos (Open/Closed).
-     */
     private enum NewUserType {
         U("Enter User data (User class): login;password;name;surname;phoneNumber",
                 f -> new User(f[0], f[1], f[2], f[3], f[4])),
@@ -94,7 +89,6 @@ class UserMenu extends ConsoleMenu {
                 .ifPresent(type -> bolt.getAllSystemUsers().add(type.factory.apply(askFields(type.prompt))));
     }
 
-    /** Paprastas User (administratorius) neredaguojamas – tik atspausdinamas, kaip ir anksčiau. */
     private void updateUser(User user) {
         print(user);
         if (!(user instanceof BasicUser basicUser)) {

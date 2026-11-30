@@ -2,12 +2,7 @@ package com.example.courseprifs.consoleCourseWork;
 
 import java.util.Scanner;
 
-/**
- * Fasadas StartNoGui klasei. Kiekvienas meniu dabar yra atskira klasė su viena atsakomybe (SRP):
- * UserMenu, OrderMenu, CuisineMenu, ReviewMenu; bendras ciklas – ConsoleMenu.
- */
 public final class MenuControl {
-
     private MenuControl() {
     }
 
