@@ -4,7 +4,6 @@ package com.example.courseprifs.fxControllers;
 import com.example.courseprifs.hibernateControl.CustomHibernate;
 import com.example.courseprifs.model.*;
 import jakarta.persistence.EntityManagerFactory;
-import javafx.beans.InvalidationListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;

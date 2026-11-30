@@ -1,11 +1,8 @@
 package com.example.courseprifs.hibernateControl;
 
 import com.example.courseprifs.fxControllers.FxUtils;
-import com.example.courseprifs.model.Cuisine;
-import com.example.courseprifs.model.User;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Persistence;
 import jakarta.persistence.Query;
 import jakarta.persistence.criteria.CriteriaQuery;
 import javafx.scene.control.Alert;

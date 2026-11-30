@@ -1,47 +1,39 @@
 package com.example.courseprifs.consoleCourseWork;
 
-import com.example.courseprifs.model.User;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 
-import java.io.*;
+/**
+ * Konsolinės versijos duomenų išsaugojimas į failą.
+ * Pertvarkyta: try-with-resources visada uždaro srautus (1 ND radinys P4 – readBoltFromFile neuždarydavo failo);
+ * pašalintas niekur nenaudojamas writeUserToFile (jis neišvalydavo buferio, todėl o.txt likdavo tuščias).
+ */
+public final class Utils {
 
-public class Utils {
-    public static void writeUserToFile(User user) {
-        ObjectOutputStream out = null;
-        try(var file = new FileOutputStream("o.txt")) {
-            out = new ObjectOutputStream(new BufferedOutputStream(file));
-            out.writeObject(user);
+    private static final String DATABASE_FILE = "database.txt";
+
+    private Utils() {
+    }
+
+    public static void writeBoltToFile(Bolt bolt) {
+        try (ObjectOutputStream out = new ObjectOutputStream(new BufferedOutputStream(new FileOutputStream(DATABASE_FILE)))) {
+            out.writeObject(bolt);
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public static void writeBoltToFile(Bolt bolt) {
-        ObjectOutputStream out = null;
-        try {
-            out = new ObjectOutputStream(new BufferedOutputStream(new FileOutputStream("database.txt")));
-            out.writeObject(bolt);
-        }catch (IOException e) {
-            e.printStackTrace();
-        }finally {
-            if(out != null) {
-                try {
-                    out.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-    }
-
     public static Bolt readBoltFromFile() {
-        ObjectInputStream in = null;
-        Bolt bolt = null;
-        try{
-            in = new ObjectInputStream(new BufferedInputStream(new FileInputStream("database.txt")));
-            bolt = (Bolt) in.readObject();
+        try (ObjectInputStream in = new ObjectInputStream(new BufferedInputStream(new FileInputStream(DATABASE_FILE)))) {
+            return (Bolt) in.readObject();
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
+            return null;
         }
-        return bolt;
     }
 }

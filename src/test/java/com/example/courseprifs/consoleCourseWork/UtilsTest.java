@@ -60,6 +60,16 @@ class UtilsTest {
     }
 
     @Test
+    @Order(5)
+    void read_releasesFile_soItCanBeDeletedImmediately() {
+        // Naujas testas po pertvarkymo (P4): prieš pertvarkymą failas likdavo užrakintas ir delete() grąžindavo false.
+        Utils.writeBoltToFile(new Bolt());
+        assertNotNull(Utils.readBoltFromFile());
+
+        assertTrue(db.delete());
+    }
+
+    @Test
     @Order(4)
     void boltSerialVersionUid_staysTheSame() {
         // Pertvarkant Bolt (pvz. pridedant metodus) automatiškai apskaičiuotas serialVersionUID pasikeistų

@@ -1,12 +1,9 @@
 package com.example.courseprifs.fxControllers;
 
 import com.example.courseprifs.model.*;
-import javafx.event.ActionEvent;
 import javafx.scene.control.*;
-import javafx.scene.layout.AnchorPane;
 import com.example.courseprifs.hibernateControl.GenericHibernate;
 import jakarta.persistence.EntityManagerFactory;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;

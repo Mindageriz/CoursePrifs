@@ -1,7 +1,6 @@
 package com.example.courseprifs.fxControllers;
 
 import com.example.courseprifs.hibernateControl.CustomHibernate;
-import com.example.courseprifs.hibernateControl.GenericHibernate;
 import com.example.courseprifs.model.Cuisine;
 import com.example.courseprifs.model.Restaurant;
 import jakarta.persistence.EntityManagerFactory;
@@ -10,12 +9,10 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
-import java.awt.event.ActionEvent;
 import java.net.URL;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
 public class CuisineForm implements Initializable {
     @FXML
