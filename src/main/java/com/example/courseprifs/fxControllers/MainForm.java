@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public class MainForm implements Initializable {
 
@@ -193,435 +194,299 @@ public class MainForm implements Initializable {
         reviewsAboutMeList.setItems(reviewsAboutMe);
     }
 
+    // ---------------------------------------------------------------- bendri pagalbiniai metodai (DRY)
 
-    @FXML
-    public void openCreateUserForm(ActionEvent ActionEvent) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("user-form.fxml"));
-        Parent parent = fxmlLoader.load();
-        UserForm controller = fxmlLoader.getController();
-        controller.setData(entityManagerFactory, null, false);
+    /** Vienas modalinio lango atidarymo būdas vietoj 10 nukopijuotų blokų (1 ND kodo peržiūra). */
+    private <C> void showModal(String fxml, String title, Consumer<C> initController) throws IOException {
+        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource(fxml));
+        Parent parent = loader.load();
+        initController.accept(loader.getController());
         Stage dialog = new Stage();
-        dialog.setTitle("Create new user");
+        dialog.setTitle(title);
         dialog.initOwner(tabsPane.getScene().getWindow());
         dialog.initModality(Modality.WINDOW_MODAL);
         dialog.setScene(new Scene(parent));
         dialog.showAndWait();
+    }
+
+    /** Grąžina pasirinktą elementą arba parodo įspėjimą ir grąžina null. */
+    private static <T> T selectedOrWarn(SelectionModel<T> selection, String header, String message) {
+        T selected = selection.getSelectedItem();
+        if (selected == null) {
+            FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", header, message);
+        }
+        return selected;
+    }
+
+    private static boolean confirm(String question) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, question, ButtonType.YES, ButtonType.NO);
+        confirm.showAndWait();
+        return confirm.getResult() == ButtonType.YES;
+    }
+
+    /** Vykdo veiksmą ir bet kokią klaidą parodo klaidos lange (anksčiau – try/catch kopija 6 metoduose). */
+    private static void runSafely(String errorHeader, FxAction action) {
+        try {
+            action.run();
+        } catch (Exception e) {
+            e.printStackTrace();
+            FxUtils.generateDialogAlert(Alert.AlertType.ERROR, errorHeader, e);
+        }
+    }
+
+    @FunctionalInterface
+    private interface FxAction {
+        void run() throws Exception;
+    }
+
+    private Restaurant managedCurrentRestaurant() {
+        return currentUser instanceof Restaurant r ? customHibernate.getEntityById(Restaurant.class, r.getId()) : null;
+    }
+
+    // ---------------------------------------------------------------- naudotojai
+
+    @FXML
+    public void openCreateUserForm(ActionEvent event) throws IOException {
+        this.<UserForm>showModal("user-form.fxml", "Create new user",
+                form -> form.setData(entityManagerFactory, null, false));
         reloadTableData();
     }
 
     @FXML
     public void openUpdateUserForm(UserTableParameters row) throws IOException {
         User user = customHibernate.getEntityById(User.class, row.getId());
-        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("user-form.fxml"));
-        Parent parent = fxmlLoader.load();
-        UserForm controller = fxmlLoader.getController();
-        controller.setData(entityManagerFactory, user, true);
-        Stage dialog = new Stage();
-        dialog.setTitle("Update user");
-        dialog.initOwner(tabsPane.getScene().getWindow());
-        dialog.initModality(Modality.WINDOW_MODAL);
-        dialog.setScene(new Scene(parent));
-        dialog.showAndWait();
+        this.<UserForm>showModal("user-form.fxml", "Update user",
+                form -> form.setData(entityManagerFactory, user, true));
         reloadTableData();
     }
 
     private void deleteUser(UserTableParameters row) {
-        try {
-            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "DELETE USER: " + row.getLogin() + "?", ButtonType.YES, ButtonType.NO);
-            confirm.showAndWait();
-            if (confirm.getResult() == ButtonType.YES) {
+        runSafely("Error in deleteUser", () -> {
+            if (confirm("DELETE USER: " + row.getLogin() + "?")) {
                 customHibernate.delete(User.class, row.getId());
                 data.remove(row);
                 userTable.refresh();
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-            FxUtils.generateDialogAlert(Alert.AlertType.ERROR, "Error in deleteUser", e);
-        }
+        });
     }
 
+    // ---------------------------------------------------------------- patiekalai
 
     @FXML
     private void newCuisine() throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("cuisine-form.fxml"));
-        Parent parent = loader.load();
-        CuisineForm controller = loader.getController();
-
-        Restaurant restaurantForCuisine = null;
-        if (currentUser instanceof Restaurant r) {
-            restaurantForCuisine = customHibernate.getEntityById(Restaurant.class, r.getId());
-        }
-
-        controller.setData(entityManagerFactory, restaurantForCuisine, null, false);
-
-        Stage dialog = new Stage();
-        dialog.setTitle("New cuisine");
-        dialog.initOwner(tabsPane.getScene().getWindow());
-        dialog.initModality(Modality.WINDOW_MODAL);
-        dialog.setScene(new Scene(parent));
-        dialog.showAndWait();
+        Restaurant restaurant = managedCurrentRestaurant();
+        this.<CuisineForm>showModal("cuisine-form.fxml", "New cuisine",
+                form -> form.setData(entityManagerFactory, restaurant, null, false));
         reloadTableData();
     }
 
     @FXML
     private void editCuisine() throws IOException {
-        Cuisine selected = cuisineList.getSelectionModel().getSelectedItem();
+        Cuisine selected = selectedOrWarn(cuisineList.getSelectionModel(), "No cuisine selected", "Please select cuisine to update");
         if (selected == null) {
-            FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No cuisine selected", "Please select cuisine to update");
             return;
         }
-
         Cuisine managedCuisine = customHibernate.getEntityById(Cuisine.class, selected.getId());
-
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("cuisine-form.fxml"));
-        Parent parent = loader.load();
-        CuisineForm controller = loader.getController();
-
-        Restaurant restaurantForCuisine = null;
-        if (currentUser instanceof Restaurant r) {
-            restaurantForCuisine = customHibernate.getEntityById(Restaurant.class, r.getId());
-        }
-
-        controller.setData(entityManagerFactory, restaurantForCuisine, managedCuisine, true);
-
-        Stage dialog = new Stage();
-        dialog.setTitle("Edit cuisine");
-        dialog.initOwner(tabsPane.getScene().getWindow());
-        dialog.initModality(Modality.WINDOW_MODAL);
-        dialog.setScene(new Scene(parent));
-        dialog.showAndWait();
+        Restaurant restaurant = managedCurrentRestaurant();
+        this.<CuisineForm>showModal("cuisine-form.fxml", "Edit cuisine",
+                form -> form.setData(entityManagerFactory, restaurant, managedCuisine, true));
         reloadTableData();
     }
 
     @FXML
-    private void deleteCuisine() throws IOException {
-        Cuisine selected = cuisineList.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No cuisine selected", "Please select cuisine to delete");
+    private void deleteCuisine() {
+        Cuisine selected = selectedOrWarn(cuisineList.getSelectionModel(), "No cuisine selected", "Please select cuisine to delete");
+        if (selected == null || !confirm("DELETE CUISINE: " + selected.getName() + " ?")) {
             return;
         }
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "DELETE CUISINE: " + selected.getName() + " ?", ButtonType.YES, ButtonType.NO);
-        confirm.showAndWait();
-        if (confirm.getResult() != ButtonType.YES) return;
-
         Cuisine managed = customHibernate.getEntityById(Cuisine.class, selected.getId());
         if (managed != null) {
-            Restaurant parent = managed.getRestaurant();
-            if (parent != null && parent.getMenu() != null) {
-                parent.getMenu().remove(managed);
-                managed.setRestaurant(null);
-                customHibernate.update(parent);
-            }
+            detachFromRestaurantMenu(managed);
             customHibernate.delete(Cuisine.class, managed.getId());
         }
-
         cuisineList.getItems().remove(selected);
         reloadTableData();
     }
 
+    private void detachFromRestaurantMenu(Cuisine cuisine) {
+        Restaurant parent = cuisine.getRestaurant();
+        if (parent != null && parent.getMenu() != null) {
+            parent.getMenu().remove(cuisine);
+            cuisine.setRestaurant(null);
+            customHibernate.update(parent);
+        }
+    }
 
+    // ---------------------------------------------------------------- užsakymai
 
     @FXML
     private void newOrder() throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("order-form.fxml"));
-        Parent parent = loader.load();
-        OrderForm controller = loader.getController();
-        controller.setData(entityManagerFactory, (BasicUser) currentUser, null, false);
-
-        Stage dialog = new Stage();
-        dialog.setTitle("New order");
-        dialog.initOwner(tabsPane.getScene().getWindow());
-        dialog.initModality(Modality.WINDOW_MODAL);
-        dialog.setScene(new Scene(parent));
-        dialog.showAndWait();
-
+        this.<OrderForm>showModal("order-form.fxml", "New order",
+                form -> form.setData(entityManagerFactory, (BasicUser) currentUser, null, false));
         tabsPane.getSelectionModel().select(ordersTab);
         reloadTableData();
     }
 
     @FXML
     private void editOrder() throws IOException {
-        FoodOrder selected = ordersList.getSelectionModel().getSelectedItem();
+        FoodOrder selected = selectedOrWarn(ordersList.getSelectionModel(), "No order selected", "Please select order to update");
         if (selected == null) {
-            FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No order selected", "Please select order to update");
             return;
         }
-
         FoodOrder managed = customHibernate.getEntityById(FoodOrder.class, selected.getId());
-
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("order-form.fxml"));
-        Parent parent = loader.load();
-        OrderForm controller = loader.getController();
-        controller.setData(entityManagerFactory, (BasicUser) currentUser, managed, true);
-
-        Stage dialog = new Stage();
-        dialog.setTitle("Edit order");
-        dialog.initOwner(tabsPane.getScene().getWindow());
-        dialog.initModality(Modality.WINDOW_MODAL);
-        dialog.setScene(new Scene(parent));
-        dialog.showAndWait();
-
+        this.<OrderForm>showModal("order-form.fxml", "Edit order",
+                form -> form.setData(entityManagerFactory, (BasicUser) currentUser, managed, true));
         reloadTableData();
     }
 
     @FXML
-    private void deleteOrder() throws IOException {
-        FoodOrder selected = ordersList.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No order selected", "Please select order to delete");
-            return;
-        }
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "DELETE ORDER: " + selected.getName() + " ?", ButtonType.YES, ButtonType.NO);
-        confirm.showAndWait();
-        if (confirm.getResult() == ButtonType.YES) {
+    private void deleteOrder() {
+        FoodOrder selected = selectedOrWarn(ordersList.getSelectionModel(), "No order selected", "Please select order to delete");
+        if (selected != null && confirm("DELETE ORDER: " + selected.getName() + " ?")) {
             customHibernate.deleteFoodOrder(selected.getId());
-            reloadTableData();
-        }
-    }
-
-
-    private void loadChatsForOrder(FoodOrder order) {
-        chatList.getItems().clear();
-        if (order == null || customHibernate == null) return;
-
-        FoodOrder managed = customHibernate.getEntityById(FoodOrder.class, order.getId());
-        if (managed == null) return;
-
-        ChatRoom room = managed.getChatRoom();
-        if (room != null) {
-            chatList.getItems().add(room);
-        }
-    }
-
-
-
-
-    @FXML
-    private void newReview() throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("review-form.fxml"));
-        Parent parent = loader.load();
-        ReviewForm controller = loader.getController();
-        controller.setData(entityManagerFactory, (BasicUser) currentUser, null, false);
-
-        Stage dialog = new Stage();
-        dialog.setTitle("New Review");
-        dialog.initOwner(tabsPane.getScene().getWindow());
-        dialog.initModality(Modality.WINDOW_MODAL);
-        dialog.setScene(new Scene(parent));
-        dialog.showAndWait();
-
-        reloadTableData();
-    }
-
-    @FXML
-    private void editReview() throws IOException {
-        Review selected = reviewsWrittenList.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No review selected", "Select your review to edit.");
-            return;
-        }
-
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("review-form.fxml"));
-        Parent parent = loader.load();
-        ReviewForm controller = loader.getController();
-        controller.setData(entityManagerFactory, (BasicUser) currentUser, selected, true);
-
-        Stage dialog = new Stage();
-        dialog.setTitle("Edit Review");
-        dialog.initOwner(tabsPane.getScene().getWindow());
-        dialog.initModality(Modality.WINDOW_MODAL);
-        dialog.setScene(new Scene(parent));
-        dialog.showAndWait();
-
-        reloadTableData();
-    }
-
-    @FXML
-    private void deleteReview() {
-        Review selected = reviewsWrittenList.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No review selected", "Select your review to delete.");
-            return;
-        }
-
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "DELETE REVIEW?", ButtonType.YES, ButtonType.NO);
-        confirm.showAndWait();
-        if (confirm.getResult() == ButtonType.YES) {
-            customHibernate.delete(Review.class, selected.getId());
             reloadTableData();
         }
     }
 
     @FXML
     private void acceptSelectedOrder() {
-        FoodOrder selected = ordersList.getSelectionModel().getSelectedItem();
+        FoodOrder selected = selectedOrWarn(ordersList.getSelectionModel(), "No order selected", "Please select order to accept");
         if (selected == null) {
-            FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No order selected", "Please select order to accept");
             return;
         }
-
         if (!(currentUser instanceof Restaurant)) {
             FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "Not allowed", "Only restaurant can accept orders");
             return;
         }
-
-        try {
+        runSafely("Error during ACCEPT", () -> {
             FoodOrder managed = customHibernate.getEntityById(FoodOrder.class, selected.getId());
-            if (managed == null) return;
-
+            if (managed == null) {
+                return;
+            }
             if (managed.getRestaurant() == null || managed.getRestaurant().getId() != currentUser.getId()) {
                 FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "Not allowed", "You can accept only your restaurant orders.");
                 return;
             }
-
             managed.setStatus("ACCEPTED");
             customHibernate.update(managed);
-
             reloadTableData();
             ordersList.refresh();
-        } catch (Exception e) {
-            e.printStackTrace();
-            FxUtils.generateDialogAlert(Alert.AlertType.ERROR, "Error during ACCEPT", e);
+        });
+    }
+
+    // ---------------------------------------------------------------- atsiliepimai
+
+    @FXML
+    private void newReview() throws IOException {
+        this.<ReviewForm>showModal("review-form.fxml", "New Review",
+                form -> form.setData(entityManagerFactory, (BasicUser) currentUser, null, false));
+        reloadTableData();
+    }
+
+    @FXML
+    private void editReview() throws IOException {
+        Review selected = selectedOrWarn(reviewsWrittenList.getSelectionModel(), "No review selected", "Select your review to edit.");
+        if (selected == null) {
+            return;
+        }
+        this.<ReviewForm>showModal("review-form.fxml", "Edit Review",
+                form -> form.setData(entityManagerFactory, (BasicUser) currentUser, selected, true));
+        reloadTableData();
+    }
+
+    @FXML
+    private void deleteReview() {
+        Review selected = selectedOrWarn(reviewsWrittenList.getSelectionModel(), "No review selected", "Select your review to delete.");
+        if (selected != null && confirm("DELETE REVIEW?")) {
+            customHibernate.delete(Review.class, selected.getId());
+            reloadTableData();
         }
     }
 
+    // ---------------------------------------------------------------- pokalbiai
+
+    private void loadChatsForOrder(FoodOrder order) {
+        chatList.getItems().clear();
+        if (order == null || customHibernate == null) {
+            return;
+        }
+        FoodOrder managed = customHibernate.getEntityById(FoodOrder.class, order.getId());
+        if (managed != null && managed.getChatRoom() != null) {
+            chatList.getItems().add(managed.getChatRoom());
+        }
+    }
 
     @FXML
     private void newChat() {
-        try {
-            FoodOrder selectedOrder = chatOrderCombo.getSelectionModel().getSelectedItem();
-            if (selectedOrder == null) {
-                FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No order selected", "Please select order to open chat");
-                return;
-            }
-
-            FoodOrder managedOrder = customHibernate.getEntityById(FoodOrder.class, selectedOrder.getId());
-            if (managedOrder == null) return;
-
-            ChatRoom room = customHibernate.getChatRoomWithMessagesByOrderId(managedOrder.getId());
-            if (room != null) managedOrder.setChatRoom(room);
-
-            openChatDialog(managedOrder);
-
-            loadChatsForOrder(managedOrder);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            FxUtils.generateDialogAlert(Alert.AlertType.ERROR, "Error opening chat", e);
+        FoodOrder selected = selectedOrWarn(chatOrderCombo.getSelectionModel(), "No order selected", "Please select order to open chat");
+        if (selected != null) {
+            runSafely("Error opening chat", () -> refreshChatList(openChatForOrder(selected)));
         }
     }
 
     @FXML
     private void editChat() {
-        try {
-            FoodOrder selectedOrder = chatOrderCombo.getSelectionModel().getSelectedItem();
-            if (selectedOrder == null) {
-                FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No order selected", "Please select order");
-                return;
-            }
-
-            FoodOrder managedOrder = customHibernate.getEntityById(FoodOrder.class, selectedOrder.getId());
-            if (managedOrder == null) return;
-
-            ChatRoom room = customHibernate.getChatRoomWithMessagesByOrderId(managedOrder.getId());
-            if (room == null) {
+        FoodOrder selected = selectedOrWarn(chatOrderCombo.getSelectionModel(), "No order selected", "Please select order");
+        if (selected == null) {
+            return;
+        }
+        runSafely("Error opening chat", () -> {
+            if (customHibernate.getChatRoomWithMessagesByOrderId(selected.getId()) == null) {
                 FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No chat room", "This order has no chat yet. Use New/Open.");
                 return;
             }
-            managedOrder.setChatRoom(room);
-
-            openChatDialog(managedOrder);
-
-            loadChatsForOrder(managedOrder);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            FxUtils.generateDialogAlert(Alert.AlertType.ERROR, "Error opening chat", e);
-        }
+            refreshChatList(openChatForOrder(selected));
+        });
     }
 
     @FXML
     private void deleteChat() {
-        try {
-            FoodOrder selectedOrder = chatOrderCombo.getSelectionModel().getSelectedItem();
-            if (selectedOrder == null) {
-                FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No order selected", "Please select order");
-                return;
-            }
-
-            ChatRoom room = customHibernate.getChatRoomWithMessagesByOrderId(selectedOrder.getId());
+        FoodOrder selected = selectedOrWarn(chatOrderCombo.getSelectionModel(), "No order selected", "Please select order");
+        if (selected == null) {
+            return;
+        }
+        runSafely("Error in deleteChat", () -> {
+            ChatRoom room = customHibernate.getChatRoomWithMessagesByOrderId(selected.getId());
             if (room == null) {
                 FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No chat selected", "This order has no chat to delete");
                 return;
             }
-
-            String roomName = (room.getName() != null && !room.getName().isBlank()) ? room.getName() : ("#" + room.getId());
-            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "DELETE CHAT ROOM: " + roomName + " ?", ButtonType.YES, ButtonType.NO);
-            confirm.showAndWait();
-            if (confirm.getResult() != ButtonType.YES) return;
-
+            String roomName = room.getName() != null && !room.getName().isBlank() ? room.getName() : "#" + room.getId();
+            if (!confirm("DELETE CHAT ROOM: " + roomName + " ?")) {
+                return;
+            }
             customHibernate.delete(ChatRoom.class, room.getId());
-
             chatList.getItems().clear();
-
-            FoodOrder managedOrder = customHibernate.getEntityById(FoodOrder.class, selectedOrder.getId());
-            loadChatsForOrder(managedOrder);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            FxUtils.generateDialogAlert(Alert.AlertType.ERROR, "Error in deleteChat", e);
-        }
+            loadChatsForOrder(customHibernate.getEntityById(FoodOrder.class, selected.getId()));
+        });
     }
 
     @FXML
     private void openChatForSelectedOrder(ActionEvent event) {
-        try {
-            FoodOrder selected = ordersList.getSelectionModel().getSelectedItem();
-            if (selected == null) {
-                FxUtils.generateAlert(Alert.AlertType.WARNING, "Warning", "No order selected", "Please select order to open chat");
-                return;
-            }
-
-            FoodOrder managedOrder = customHibernate.getEntityById(FoodOrder.class, selected.getId());
-            if (managedOrder == null) return;
-
-            ChatRoom room = customHibernate.getChatRoomWithMessagesByOrderId(managedOrder.getId());
-            if (room != null) managedOrder.setChatRoom(room);
-
-            openChatDialog(managedOrder);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            FxUtils.generateDialogAlert(Alert.AlertType.ERROR, "Error opening chat", e);
+        FoodOrder selected = selectedOrWarn(ordersList.getSelectionModel(), "No order selected", "Please select order to open chat");
+        if (selected != null) {
+            runSafely("Error opening chat", () -> openChatForOrder(selected));
         }
     }
 
-
-    private void openChatDialog(FoodOrder managedOrder) throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("chat-form.fxml"));
-        Parent parent = loader.load();
-
-        ChatForm controller = loader.getController();
-        controller.setData(entityManagerFactory, managedOrder, currentUser);
-
-        Stage dialog = new Stage();
-        dialog.setTitle("Chat (Order #" + managedOrder.getId() + ")");
-        dialog.initOwner(tabsPane.getScene().getWindow());
-        dialog.initModality(Modality.WINDOW_MODAL);
-        dialog.setScene(new Scene(parent));
-        dialog.showAndWait();
+    /** Užsakymas iš DB su pokalbio žinutėmis + pokalbio langas. Grąžina null, jei užsakymo nebėra. */
+    private FoodOrder openChatForOrder(FoodOrder order) throws IOException {
+        FoodOrder managed = customHibernate.getEntityById(FoodOrder.class, order.getId());
+        if (managed == null) {
+            return null;
+        }
+        ChatRoom room = customHibernate.getChatRoomWithMessagesByOrderId(managed.getId());
+        if (room != null) {
+            managed.setChatRoom(room);
+        }
+        this.<ChatForm>showModal("chat-form.fxml", "Chat (Order #" + managed.getId() + ")",
+                form -> form.setData(entityManagerFactory, managed, currentUser));
+        return managed;
     }
 
-
-
-
-
+    private void refreshChatList(FoodOrder managedOrder) {
+        if (managedOrder != null) {
+            loadChatsForOrder(managedOrder);
+        }
+    }
 }
-
-
-
-
-
-
-
-
