@@ -24,6 +24,7 @@ import java.net.URL;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.function.BiConsumer;
 
 public class MainForm implements Initializable {
 
@@ -71,118 +72,81 @@ public class MainForm implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         userTable.setEditable(true);
-
         idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
         userTypeCol.setCellValueFactory(new PropertyValueFactory<>("userType"));
         loginCol.setCellValueFactory(new PropertyValueFactory<>("login"));
 
-        passCol.setCellValueFactory(new PropertyValueFactory<>("password"));
-        passCol.setOnEditCommit(event -> {
-            event.getTableView().getItems().get(event.getTablePosition().getRow()).setPassword(event.getNewValue());
-            User user = customHibernate.getEntityById(User.class,
-                    event.getTableView().getItems().get(event.getTablePosition().getRow()).getId());
-            user.setPassword(event.getNewValue());
-            customHibernate.update(user);
-        });
-
-        nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
-        nameCol.setCellFactory(TextFieldTableCell.forTableColumn());
-        nameCol.setOnEditCommit(event -> {
-            event.getTableView().getItems().get(event.getTablePosition().getRow()).setName(event.getNewValue());
-            User user = customHibernate.getEntityById(User.class,
-                    event.getTableView().getItems().get(event.getTablePosition().getRow()).getId());
-            user.setName(event.getNewValue());
-            customHibernate.update(user);
-        });
-
-        surnameCol.setCellValueFactory(new PropertyValueFactory<>("surname"));
-        surnameCol.setCellFactory(TextFieldTableCell.forTableColumn());
-        surnameCol.setOnEditCommit(event -> {
-            event.getTableView().getItems().get(event.getTablePosition().getRow()).setSurname(event.getNewValue());
-            User user = customHibernate.getEntityById(User.class,
-                    event.getTableView().getItems().get(event.getTablePosition().getRow()).getId());
-            user.setSurname(event.getNewValue());
-            customHibernate.update(user);
-        });
-
-        addrCol.setCellValueFactory(new PropertyValueFactory<>("address"));
-        addrCol.setCellFactory(TextFieldTableCell.forTableColumn());
-        addrCol.setOnEditCommit(event -> {
-            event.getTableView().getItems().get(event.getTablePosition().getRow()).setAddress(event.getNewValue());
-            BasicUser basicUser = customHibernate.getEntityById(BasicUser.class,
-                    event.getTableView().getItems().get(event.getTablePosition().getRow()).getId());
-            basicUser.setAddress(event.getNewValue());
-            customHibernate.update(basicUser);
-        });
-
-        phoneNumCol.setCellValueFactory(new PropertyValueFactory<>("phoneNum"));
-        phoneNumCol.setCellFactory(TextFieldTableCell.forTableColumn());
-        phoneNumCol.setOnEditCommit(event -> {
-            event.getTableView().getItems().get(event.getTablePosition().getRow()).setPhoneNum(event.getNewValue());
-            User user = customHibernate.getEntityById(User.class,
-                    event.getTableView().getItems().get(event.getTablePosition().getRow()).getId());
-            user.setPhoneNumber(event.getNewValue());
-            customHibernate.update(user);
-        });
-
-        licenceCol.setCellValueFactory(new PropertyValueFactory<>("licence"));
-        licenceCol.setCellFactory(TextFieldTableCell.forTableColumn());
-        licenceCol.setOnEditCommit(event -> {
-            event.getTableView().getItems().get(event.getTablePosition().getRow()).setLicence(event.getNewValue());
-            Driver driver = customHibernate.getEntityById(Driver.class,
-                    event.getTableView().getItems().get(event.getTablePosition().getRow()).getId());
-            driver.setLicence(event.getNewValue());
-            customHibernate.update(driver);
-        });
-
-        bDateCol.setCellValueFactory(new PropertyValueFactory<>("bDate"));
-        bDateCol.setCellFactory(TextFieldTableCell.forTableColumn());
-        bDateCol.setOnEditCommit(event -> {
-            event.getTableView().getItems().get(event.getTablePosition().getRow()).setbDate(event.getNewValue());
-            Driver driver = customHibernate.getEntityById(Driver.class,
-                    event.getTableView().getItems().get(event.getTablePosition().getRow()).getId());
-            driver.setBDate(LocalDate.parse(event.getNewValue()));
-            customHibernate.update(driver);
-        });
-
-        vehicleTypeCol.setCellValueFactory(new PropertyValueFactory<>("vehicleType"));
-        vehicleTypeCol.setCellFactory(TextFieldTableCell.forTableColumn());
-        vehicleTypeCol.setOnEditCommit(event -> {
-            event.getTableView().getItems().get(event.getTablePosition().getRow()).setVehicleType(event.getNewValue());
-            Driver driver = customHibernate.getEntityById(Driver.class,
-                    event.getTableView().getItems().get(event.getTablePosition().getRow()).getId());
-            driver.setVehicleType(VehicleType.valueOf(event.getNewValue()));
-            customHibernate.update(driver);
-        });
-
-        actionCol.setCellFactory(col -> new TableCell<>() {
-            private final Button updateBtn = new Button("Update");
-            private final Button deleteBtn = new Button("Delete");
-            private final HBox box = new HBox(5, updateBtn, deleteBtn);
-            {
-                updateBtn.setOnAction(event -> {
-                    UserTableParameters row = getTableView().getItems().get(getIndex());
-                    try { openUpdateUserForm(row); } catch (IOException e) { e.printStackTrace(); }
-                });
-                deleteBtn.setOnAction(event -> {
-                    UserTableParameters row = getTableView().getItems().get(getIndex());
-                    deleteUser(row);
-                });
-            }
-            public void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                setGraphic(empty ? null : box);
-            }
-        });
+        bindEditableColumn(passCol, "password", UserTableParameters::setPassword, User.class, User::setPassword);
+        bindEditableColumn(nameCol, "name", UserTableParameters::setName, User.class, User::setName);
+        bindEditableColumn(surnameCol, "surname", UserTableParameters::setSurname, User.class, User::setSurname);
+        bindEditableColumn(addrCol, "address", UserTableParameters::setAddress, BasicUser.class, BasicUser::setAddress);
+        bindEditableColumn(phoneNumCol, "phoneNum", UserTableParameters::setPhoneNum, User.class, User::setPhoneNumber);
+        bindEditableColumn(licenceCol, "licence", UserTableParameters::setLicence, Driver.class, Driver::setLicence);
+        bindEditableColumn(bDateCol, "bDate", UserTableParameters::setbDate, Driver.class,
+                (driver, value) -> driver.setBDate(LocalDate.parse(value)));
+        bindEditableColumn(vehicleTypeCol, "vehicleType", UserTableParameters::setVehicleType, Driver.class,
+                (driver, value) -> driver.setVehicleType(VehicleType.valueOf(value)));
+        // Slaptažodžio stulpelis, kaip ir anksčiau, neturi TextField redaktoriaus.
+        for (TableColumn<UserTableParameters, String> column : List.of(nameCol, surnameCol, addrCol, phoneNumCol,
+                licenceCol, bDateCol, vehicleTypeCol)) {
+            column.setCellFactory(TextFieldTableCell.forTableColumn());
+        }
+        actionCol.setCellFactory(column -> new UserActionCell());
 
         if (chatOrderCombo != null) {
             chatOrderCombo.getSelectionModel().selectedItemProperty().addListener(
-                    (obs, oldVal, newVal) -> loadChatsForOrder(newVal)
-            );
+                    (obs, oldVal, newVal) -> loadChatsForOrder(newVal));
+        }
+        // Skirtukai perkraunami per FXML onSelectionChanged="#reloadTableData".
+        // Ankstesnis tabsPane klausytojas buvo perteklinis: suveikdavo dar nepažymėjus skirtuko ir nieko nekrovė
+        // (tai patvirtina MainFormTest.tabsPaneListenerFromInitialize_firesBeforeTabIsSelected_andLoadsNothing).
+    }
+
+    /**
+     * Vienas bendras redaguojamo stulpelio aprašas vietoj 8 beveik vienodų lambda blokų (DRY):
+     * atnaujina lentelės eilutę, susiranda esybę DB ir ją išsaugo.
+     */
+    private <E extends User> void bindEditableColumn(TableColumn<UserTableParameters, String> column, String property,
+                                                     BiConsumer<UserTableParameters, String> rowSetter,
+                                                     Class<E> entityClass, BiConsumer<E, String> entitySetter) {
+        column.setCellValueFactory(new PropertyValueFactory<>(property));
+        column.setOnEditCommit(event -> {
+            UserTableParameters row = event.getRowValue();
+            rowSetter.accept(row, event.getNewValue());
+            E entity = customHibernate.getEntityById(entityClass, row.getId());
+            if (entity != null) {
+                entitySetter.accept(entity, event.getNewValue());
+                customHibernate.update(entity);
+            }
+        });
+    }
+
+    /** Naudotojų lentelės "Update / Delete" mygtukų langelis (anksčiau – anoniminė klasė initialize viduje). */
+    private final class UserActionCell extends TableCell<UserTableParameters, Void> {
+        private final HBox buttons;
+
+        private UserActionCell() {
+            Button updateBtn = new Button("Update");
+            Button deleteBtn = new Button("Delete");
+            updateBtn.setOnAction(event -> {
+                try {
+                    openUpdateUserForm(currentRow());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            });
+            deleteBtn.setOnAction(event -> deleteUser(currentRow()));
+            buttons = new HBox(5, updateBtn, deleteBtn);
         }
 
-        if (tabsPane != null) {
-            tabsPane.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> reloadTableData());
+        private UserTableParameters currentRow() {
+            return getTableView().getItems().get(getIndex());
+        }
+
+        @Override
+        protected void updateItem(Void item, boolean empty) {
+            super.updateItem(item, empty);
+            setGraphic(empty ? null : buttons);
         }
     }
 
